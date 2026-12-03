@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Icon from "./Icon";
+import Icon from "../../components/site/Icon";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "./motion";
+import BoardList from "./BoardList";
+import Expand, { CloseBar } from "./Expand";
+import { useOpenSection } from "./useOpenSection";
 import { BOARD } from "./home-data";
 
 // Wraps each word in its own <span>, so the words can fill in one at a time while you scroll.
@@ -29,8 +32,13 @@ function pose(i: number, open: boolean) {
   return { x: t * spread * 2, y: t * t * (open ? 70 : 50), rotation: t * (open ? 36 : 26) };
 }
 
-/** The mission statement, and the "Meet the board" panel with its fan of portrait cards. */
+/**
+ * The mission statement, then the "Meet the board" panel with its fan of portrait cards. The panel opens the
+ * section in place (/about-us): every board member, by team, appears under it.
+ */
 export default function Mission() {
+  const { open, toggle } = useOpenSection();
+  const isOpen = open === "mission";
   const sectionRef = useRef<HTMLElement>(null);
   const [hover, setHover] = useState(false);
   const [caption, setCaption] = useState("");
@@ -158,7 +166,17 @@ export default function Mission() {
         <mark>{words("career building opportunities")}</mark>
         {words(".")}
       </p>
-      <Link className={`board${hover ? " is-hover" : ""}`} to="/about-us">
+      <Link
+        className={`board${hover ? " is-hover" : ""}`}
+        to={isOpen ? "/" : "/about-us"}
+        state={{ keepScroll: true }}
+        aria-expanded={isOpen}
+        aria-controls="mission-more"
+        onClick={(e) => {
+          e.preventDefault();
+          toggle("mission");
+        }}
+      >
         <div className="fan" aria-hidden="true">
           {BOARD.map((member, i) => (
             <div className="fan-card" key={member.name} style={{ zIndex: stackOrder(i) }}>
@@ -172,13 +190,19 @@ export default function Mission() {
         <div className="board-copy">
           <div>
             <h2>Meet the board</h2>
-            <p>The co-presidents, vice presidents, and committee leads who run TESC.</p>
+            <p>
+              The co-presidents, vice presidents, and committee leads who run TESC.
+            </p>
           </div>
           <div className="board-arrow" aria-hidden="true">
             <Icon name="arrow" />
           </div>
         </div>
       </Link>
+      <Expand open={isOpen} id="mission-more">
+        <BoardList />
+      </Expand>
+      <CloseBar open={isOpen} section="mission" watch=".board" label="Close the board list" onClose={() => toggle("mission")} />
     </section>
   );
 }

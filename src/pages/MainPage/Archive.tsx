@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import Icon from "./Icon";
+import Icon from "../../components/site/Icon";
 import { gsap, Draggable, prefersReducedMotion } from "./motion";
 import { ARCHIVE } from "./home-data";
+import BandShader from "../../components/site/BandShader";
 
 /** The dark "Event archive" corkboard. Desktop: drag the posters around. Phone: swipe through them. */
 export default function Archive() {
@@ -51,19 +52,14 @@ export default function Archive() {
   }, []);
 
   return (
-    <section className="archive on-dark" id="archive" aria-labelledby="archive-h">
+    <section className="archive on-dark has-shader" id="archive" aria-labelledby="archive-h">
+      <BandShader tone="dark" />
       <div className="sec-head">
         <div>
           <h2 className="h2" id="archive-h">
-            Event archive
+            Posters from past events
+            <span className="desk-only"> (you can drag them)</span>
           </h2>
-          <p className="sub" style={{ marginTop: 12 }}>
-            Posters from past TESC events.
-            <span className="desk-only">
-              {" "}
-              <b>Drag them around.</b>
-            </span>
-          </p>
         </div>
         <Link className="btn btn--line-white desk-only" to="/events">
           View all events

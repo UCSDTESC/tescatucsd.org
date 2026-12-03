@@ -19,11 +19,8 @@ export default function HomeSponsors() {
       <div className="sec-head">
         <div>
           <h2 className="h2" id="sp-h">
-            Sponsors
+            The companies backing TESC
           </h2>
-          <p className="sub" style={{ marginTop: 14 }}>
-            10+ companies support TESC events and programs.
-          </p>
         </div>
         <a className="btn btn--line-dark" href="mailto:contact@tescatucsd.org">
           Contact TESC
@@ -31,7 +28,7 @@ export default function HomeSponsors() {
       </div>
       <ul className="logos">
         {SPONSORS.map((s) => (
-          <li key={s.name}>
+          <li key={s.name} data-keep={s.keepInDark || undefined}>
             <a href={s.website} aria-label={`${s.name} website`}>
               <img src={s.logo} alt={s.name} loading="lazy" onError={fallbackTo(s.originalLogo)} />
             </a>

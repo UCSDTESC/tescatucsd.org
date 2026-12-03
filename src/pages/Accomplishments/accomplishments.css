@@ -1,0 +1,115 @@
+/*
+ * The homepage's "Accomplishments" section (src/pages/MainPage/HomeWins.tsx). Shared styles (colors, fonts,
+ * .sec-head) are in src/components/site/site.css. Every rule sits inside `.tesc-home .home-wins`.
+ * The whole section is sized to fit in one screen: the lid's width is capped by the window's height.
+ */
+.tesc-home .home-wins{
+  --lid-w:clamp(380px,calc((100svh - 330px) * 1.5),56vw);
+  padding:clamp(48px,5vw,80px) var(--pad);
+  background:var(--card);
+
+  .h2{max-width:none}
+  .wins{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(36px,4.5vw,80px);align-items:center;margin-top:clamp(28px,3vw,44px)}
+
+  /* the laptop lid, seen from above: a Blender render of space-gray aluminum (design/blender/laptop_lid.py).
+     The picture is wider and taller than the lid (3.5 by 2.5 against 3 by 2) to leave room for its own shadow,
+     so it hangs over each side by 1/12 of the lid's width and 1/8 of its height. The gradient under it is what
+     shows until the picture has loaded. */
+  .lid{position:relative;width:var(--lid-w);aspect-ratio:3/2;border-radius:3.4% / 5.1%;
+    background:linear-gradient(172deg,#6A6D74 0%,#4B4D53 46%,#3E4046 100%);
+    box-shadow:0 34px 50px -30px rgba(17,30,48,.7)}
+  .lid::before{content:"";position:absolute;inset:-12.5% -8.3333%;pointer-events:none;
+    background:url("/home/render/laptop-lid.webp") center/100% 100% no-repeat}
+
+  /* One sticker: printed vinyl with a thin white die-cut edge, cut to the shape of its logo. HomeWins.tsx sets
+     the shape as variables on each button: --a (width divided by height), --edge (the white edge), --margin
+     (the space around the logo), --corner and --corner-in (the outer and inner corner radius), --bg (the print's
+     background color) and --zoom. The button stays on the lid; its face is what flies (HomeWins.tsx moves it
+     with a transform). The face has two shadows that cross over: ::before is the tight shadow of a sticker lying
+     flat on metal, ::after the soft one of a sticker lifted into the air. .sticker-art is the printed part
+     inside the white edge; its ::after is a faint gloss. Pointing at a sticker lifts its edge a little and
+     shows its name. */
+  .sticker{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:var(--a);translate:-50% -50%;rotate:var(--r);z-index:1;transition:translate .45s var(--ease),scale .45s var(--ease)}
+  .sticker-face{position:absolute;inset:0;display:block;padding:var(--edge);border-radius:var(--corner);background:#FBFBFA;pointer-events:none;filter:var(--unlit);transition:filter var(--dur)}
+  .sticker-face::before,.sticker-face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+  .sticker-face::before{box-shadow:0 0 0 .5px rgba(10,16,26,.28),0 1px 1px rgba(0,0,0,.35),0 3px 6px -2px rgba(0,0,0,.35)}
+  .sticker-face::after{box-shadow:0 0 0 1px rgba(17,30,48,.09),0 2px 3px rgba(10,16,26,.2),0 14px 22px -9px rgba(10,16,26,.5);opacity:0;transition:opacity .45s var(--ease)}
+  .sticker-art{position:relative;display:block;width:100%;height:100%;padding:var(--margin);border-radius:var(--corner-in);background:var(--bg);overflow:hidden}
+  .sticker-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 64%,rgba(10,16,26,.07) 100%)}
+  .sticker-art img{display:block;width:100%;height:100%;object-fit:contain;scale:var(--zoom)}
+  /* a logo file that is a filled picture: it covers the whole print, so no box shows inside the sticker */
+  .sticker--filled .sticker-art img{object-fit:cover}
+  .sticker:hover{translate:-50% -53%;scale:1.04;z-index:2}
+  .sticker:hover .sticker-face::after{opacity:1}
+  /* dark mode dims the stickers (--unlit in site.css); the one you point at lights up */
+  .sticker:hover .sticker-face{filter:none}
+  .sticker:active{translate:-50% -50%;scale:.97}
+  .sticker:focus-visible{outline:2px solid #9CC4E8;outline-offset:4px;border-radius:var(--corner)}
+  .sticker-name{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50% 4px;padding:6px 10px;border-radius:var(--r-pill);background:rgba(20,22,26,.92);color:var(--white);font:700 12.5px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,translate .3s var(--ease)}
+  .sticker:hover .sticker-name,.sticker:focus-visible .sticker-name{opacity:1;translate:-50% 0}
+
+  /* a sticker that is off the lid (data-out is set by HomeWins.tsx: "in" = heading for the slot, "back" =
+     heading home). Its button does not react to the pointer, it is drawn above everything else in the section,
+     and the spot it left shows as a faint, slightly lighter shape. */
+  .sticker[data-out]{translate:-50% -50%;scale:1;z-index:6}
+  .sticker[data-out="in"]{z-index:7}
+  .sticker[data-out] .sticker-face::before{opacity:var(--contact,0);transition:none}
+  .sticker[data-out] .sticker-face::after{opacity:var(--lift,1);transition:none}
+  .sticker[data-out] .sticker-name{opacity:0}
+  .sticker::before{content:"";position:absolute;inset:0;border-radius:var(--corner);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);opacity:0;transition:opacity .3s}
+  .sticker[data-out]::before{opacity:1}
+  /* the moment a sticker is back on the lid it is pressed down: it dips a little and springs back */
+  .sticker[data-land] .sticker-face{animation:wins-stick .4s var(--ease)}
+  @keyframes wins-stick{0%{scale:1}35%{scale:.955}100%{scale:1}}
+
+  /* beside the lid: an empty slot the picked sticker flies to and hovers in, then the team's biggest win and
+     one paragraph with the rest. Every team's text shares one grid cell */
+  .wins-side{position:relative;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(22px,2.2vw,30px)}
+  .wins-badge{display:block;width:clamp(104px,8.4vw,132px);aspect-ratio:1}
+
+  .wins-stage{display:grid;width:100%}
+  /* the old text fades out fast, then the new text rises in while the sticker lands, so they never overlap */
+  .wins-panel{grid-area:1/1;display:flex;flex-direction:column;gap:clamp(14px,1.4vw,20px);transition:opacity .5s var(--ease) .3s,translate .8s var(--ease) .3s}
+  .wins-panel[data-on="false"]{opacity:0;translate:0 12px;pointer-events:none;transition:opacity .18s,translate 0s .18s}
+  .wins-headline{font:700 clamp(26px,2.5vw,40px)/1.12 var(--display);letter-spacing:-.015em;color:var(--text);max-width:20ch;text-wrap:balance}
+  /* the gold highlighter over the headline's key words. It covers the whole height of the letters, from the top
+     of the capitals to the bottom of letters like "p", the way a real highlighter pen does, and leaves a thin
+     gap between two highlighted lines. It is drawn from left to right just after a team's text appears */
+  .wins-headline mark{color:inherit;background:linear-gradient(var(--marker),var(--marker)) 0 .24em/100% 1.03em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .1em;margin:0 -.1em;transition:background-size var(--dur-slow) var(--ease) .55s}
+  .wins-panel[data-on="false"] .wins-headline mark{background-size:0 1.03em;transition:none}
+  .wins-does{max-width:56ch;font-size:clamp(15.5px,1.1vw,17px);line-height:1.55;color:var(--mute);text-wrap:pretty}
+  .wins-does b{color:var(--ink)}
+  /* the team's other wins: one per row, each with a gold dash in front and its numbers in bold blue. The rows
+     rise in one after the other */
+  .wins-more{max-width:56ch;border-top:1px solid var(--line)}
+  .wins-more li{position:relative;padding:8px 0 8px 26px;border-bottom:1px solid var(--line);font-size:clamp(15px,1.05vw,16.5px);line-height:1.4;color:var(--text);text-wrap:pretty;transition:opacity .5s var(--ease),translate .7s var(--ease)}
+  .wins-more li::before{content:"";position:absolute;left:0;top:calc(8px + .7em - 2px);width:14px;height:4px;border-radius:var(--r-pill);background:var(--gold)}
+  .wins-more b{font:700 1.14em/1 var(--display);color:var(--ink)}
+  .wins-more li:nth-child(1){transition-delay:.45s}
+  .wins-more li:nth-child(2){transition-delay:.53s}
+  .wins-more li:nth-child(3){transition-delay:.61s}
+  .wins-panel[data-on="false"] .wins-more li{opacity:0;translate:0 10px;transition:none}
+
+  @media (prefers-reduced-motion:reduce){
+    .sticker,.sticker::before,.sticker-face::after,.sticker-name,.wins-panel,.wins-headline mark,.wins-more li{transition:none}
+    .sticker[data-land] .sticker-face{animation:none}
+  }
+
+  /* narrow windows and phones: the lid on top, full width, the wins under it */
+  @media (max-width:900px){
+    .wins{grid-template-columns:minmax(0,1fr)}
+    .lid{width:100%}
+    /* stacked, the text is the last thing in the section: only the picked team's text takes height, so a team
+       with a short text leaves no blank stretch under it (beside the lid, on wide screens, the height is fixed) */
+    .wins-panel[data-on="false"]{height:0;overflow:hidden}
+  }
+  @media (max-width:760px){
+    padding:64px 0;
+    .sec-head{padding:0 24px}
+    .wins{gap:36px;margin-top:24px}
+    .lid{width:calc(100% - 32px);margin:0 16px}
+    .sticker-name{display:none} /* the name is in the text under the lid */
+    .wins-side{padding:0 24px}
+    .wins-headline{font-size:30px}
+  }
+}

@@ -1,93 +1,80 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import Icon from "./Icon";
-import { gsap, ScrollTrigger, Flip, prefersReducedMotion, useMediaQuery } from "./motion";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import Icon from "../../components/site/Icon";
+import Chips from "../../components/site/Chips";
+import { gsap, prefersReducedMotion, useMediaQuery } from "./motion";
 import { ORGS, ORG_CATEGORIES, countInCategory, fallbackTo } from "./home-data";
 
-/** "Member organizations": a searchable grid of every org, with department filter chips. */
+type Org = (typeof ORGS)[number];
+
+/** The CSS variables for one org's logo tile: its shape, color and crop (the values are in home-data.ts). */
+function chipStyle(o: Org) {
+  const { a, round, bg, pos, zoom } = o.look;
+  return {
+    "--a": round ? 1 : a ?? 1,
+    "--bg": bg ?? (o.darkLogo ? "var(--blue)" : "var(--white)"),
+    "--pos": pos ?? "center",
+    "--zoom": zoom ?? 1,
+  } as CSSProperties;
+}
+
+/**
+ * The organizations section: every council member's name, set large in one block of text, each with its logo on
+ * a small tile in front of it. Each tile is cut to fit its logo (wide, tall, round or filled; see LOGO_LOOKS in
+ * home-data.ts). Picking a department or typing a search fades the names that don't match, so nothing moves.
+ * Each name opens the org's website (or its Instagram if it has no website). With a mouse, pointing at a name
+ * shows a card with its big logo and full name that follows the pointer. /council-members scrolls here.
+ */
 export default function Orgs() {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
-  const [showAll, setShowAll] = useState(false);
-  const isPhone = useMediaQuery("(max-width: 760px)");
-  const gridRef = useRef<HTMLDivElement>(null);
-  const before = useRef<Flip.FlipState | null>(null); // where the cards were, just before a filter change
-  const sliding = useRef<gsap.core.Timeline | null>(null);
+  const [hover, setHover] = useState<Org | null>(null);
+  const fine = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const wall = useRef<HTMLUListElement>(null);
+  const card = useRef<HTMLDivElement>(null);
 
   const term = query.trim().toLowerCase();
-  // until you filter, search or press "Browse all", only the first few are listed
-  const limited = category === "All" && !term && !showAll;
-  const max = isPhone ? 5 : 12;
-  let shown = 0;
-  const visible = ORGS.map((o) => {
-    const ok =
-      (category === "All" || o.categories.includes(category)) &&
-      (!term || `${o.acronym} ${o.name}`.toLowerCase().includes(term)) &&
-      (!limited || shown < max);
-    if (ok) shown++;
-    return ok;
-  });
+  const matches = (o: Org) =>
+    (category === "All" || o.categories.includes(category)) && (!term || `${o.acronym} ${o.name}`.toLowerCase().includes(term));
+  const count = ORGS.filter(matches).length;
 
-  // Call this just before changing a filter: it notes each card's position, so the cards can slide to their new places.
-  const remember = () => {
-    if (prefersReducedMotion() || !gridRef.current) return;
-    before.current = Flip.getState(gridRef.current.querySelectorAll(".org"));
-  };
-
-  // after a filter change: cards that no longer match fade out, and the matches slide into place
+  // the first time the names scroll into view, they rise in one after another
   useLayoutEffect(() => {
-    const state = before.current;
-    before.current = null;
-    if (state) {
-      sliding.current?.kill();
-      sliding.current = Flip.from(state, {
-        duration: 0.7,
-        ease: "power3.inOut",
-        stagger: 0.012,
-        absolute: true,
-        nested: true,
-        onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.5, delay: 0.3, ease: "power2.out" }),
-        onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.85, duration: 0.3, ease: "power2.in" }),
-      });
-    }
-    ScrollTrigger.refresh();
-  }, [category, term, showAll, isPhone]);
-
-  /* the first time the grid scrolls into view, the cards flip down like a departures board, rippling diagonally */
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return;
-    const grid = gridRef.current!;
+    if (prefersReducedMotion() || !wall.current) return;
     const ctx = gsap.context(() => {
-      const cards = grid.querySelectorAll(".org:not([hidden])");
-      gsap.set(cards, { autoAlpha: 0 });
-      ScrollTrigger.create({
-        trigger: grid,
-        start: "top 82%",
-        once: true,
-        onEnter: () =>
-          gsap.fromTo(
-            cards,
-            { rotationX: -88, autoAlpha: 0, transformOrigin: "50% 0%", transformPerspective: 1000 },
-            { rotationX: 0, autoAlpha: 1, duration: 1.1, ease: "expo.out", overwrite: true, clearProps: "transform", stagger: { grid: "auto", from: "start", amount: 0.55 } },
-          ),
+      gsap.from(".org-name", {
+        y: 40,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: "expo.out",
+        stagger: { amount: 0.7 },
+        clearProps: "transform,opacity,visibility",
+        scrollTrigger: { trigger: wall.current, start: "top 80%", once: true },
       });
-    }, grid);
-    return () => {
-      sliding.current?.kill();
-      ctx.revert();
-    };
+    }, wall);
+    return () => ctx.revert();
   }, []);
+
+  // the hover card follows the pointer with a little lag
+  useEffect(() => {
+    const el = card.current;
+    if (!fine || !el) return;
+    const reduced = prefersReducedMotion();
+    const x = gsap.quickTo(el, "x", { duration: reduced ? 0 : 0.45, ease: "power3.out" });
+    const y = gsap.quickTo(el, "y", { duration: reduced ? 0 : 0.45, ease: "power3.out" });
+    const move = (e: PointerEvent) => {
+      x(e.clientX + 22);
+      y(e.clientY + 22);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [fine]);
 
   return (
     <section className="orgs" id="orgs" aria-labelledby="orgs-h">
       <div className="sec-head">
-        <div>
-          <h2 className="h2" id="orgs-h">
-            Member organizations
-          </h2>
-          <p className="sub" style={{ marginTop: 14 }}>
-            The council includes 50+ engineering student organizations. Filter by department or search by name.
-          </p>
-        </div>
+        <h2 className="h2" id="orgs-h">
+          Find a club to join
+        </h2>
         <label className="search">
           <Icon name="search" />
           <input
@@ -95,67 +82,78 @@ export default function Orgs() {
             placeholder="Search organizations"
             aria-label="Search organizations"
             value={query}
-            onChange={(e) => {
-              remember();
-              setQuery(e.target.value);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </div>
-      <div className="chips" role="group" aria-label="Filter by department">
-        {ORG_CATEGORIES.map((c) => (
-          <button
-            className="chip"
-            key={c}
-            aria-pressed={c === category}
-            onClick={() => {
-              remember();
-              setCategory(c);
-            }}
-          >
-            {c}
-            {c !== "All" && <span>{countInCategory(c)}</span>}
-          </button>
-        ))}
-      </div>
-      <div className="org-grid" aria-live="polite" ref={gridRef}>
-        {ORGS.map((o, i) => (
-          <article className="org" key={o.acronym} hidden={!visible[i]}>
-            <div className={`logo${o.darkLogo ? " logo--dark" : ""}`}>
-              <img src={o.logo} alt={`${o.acronym} logo`} loading="lazy" onError={fallbackTo(o.originalLogo)} />
-            </div>
-            <div>
-              <h3>{o.acronym}</h3>
-              <p>{o.name}</p>
-            </div>
-            <div className="links">
-              {o.website && (
-                <a href={o.website} aria-label={`${o.acronym} website`}>
-                  <Icon name="globe" />
+      <Chips
+        label="Filter by department"
+        options={ORG_CATEGORIES.map((c) => ({ value: c, label: c, count: c === "All" ? undefined : countInCategory(c) }))}
+        value={category}
+        onChange={setCategory}
+      />
+
+      <ul className="org-wall" ref={wall} onPointerLeave={() => setHover(null)}>
+        {ORGS.map((o) => {
+          const on = matches(o);
+          const href = o.website || o.instagram;
+          const inner = (
+            <>
+              <span
+                className={`org-chip${o.look.round ? " org-chip--round" : ""}${o.look.bleed ? " org-chip--bleed" : ""}${o.look.cover ? " org-chip--cover" : ""}`}
+                style={chipStyle(o)}
+                aria-hidden="true"
+              >
+                <img src={o.logo} alt="" loading="lazy" decoding="async" onError={fallbackTo(o.originalLogo)} />
+              </span>
+              <span className="org-label">{o.acronym}</span>
+            </>
+          );
+          return (
+            <li key={o.acronym} className="org-name" data-on={on}>
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${o.acronym}, ${o.name}${on ? "" : " (doesn't match the filter)"}`}
+                  tabIndex={on ? 0 : -1}
+                  onPointerEnter={() => fine && setHover(o)}
+                  onFocus={() => setHover(null)}
+                >
+                  {inner}
                 </a>
+              ) : (
+                <span onPointerEnter={() => fine && setHover(o)}>{inner}</span>
               )}
-              {o.instagram && (
-                <a href={o.instagram} aria-label={`${o.acronym} Instagram`}>
-                  <Icon name="instagram" />
-                </a>
-              )}
-            </div>
-          </article>
-        ))}
-        <p className="empty" hidden={shown > 0}>
-          No organizations match "{query}".
-        </p>
-      </div>
-      <button
-        className="btn btn--blue browse"
-        hidden={!limited}
-        onClick={() => {
-          remember();
-          setShowAll(true);
-        }}
-      >
-        Browse all organizations <Icon name="arrow" />
-      </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="org-status" aria-live="polite">
+        {count === 0
+          ? `Nothing matches "${query}". Try a shorter name, or pick All.`
+          : category === "All" && !term
+            ? null
+            : `${count} of ${ORGS.length} match.`}
+      </p>
+      <p className="org-missing">
+        Is your club on the council but missing here, or listed with an old logo or link? Email{" "}
+        <a href="mailto:contact@tescatucsd.org?subject=Organization%20listing">contact@tescatucsd.org</a> and we'll fix it.
+      </p>
+
+      {fine && (
+        <div className={`org-card${hover ? " is-on" : ""}`} ref={card} aria-hidden="true">
+          {hover && (
+            <>
+              <span className={`org-card-logo${hover.darkLogo ? " org-chip--dark" : ""}`}>
+                <img src={hover.logo} alt="" onError={fallbackTo(hover.originalLogo)} />
+              </span>
+              <span className="org-card-name">{hover.name}</span>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }

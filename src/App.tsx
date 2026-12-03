@@ -1,113 +1,32 @@
-// import "./App.css";
-// import PageNoHeader from "./components/PageNoHeader";
-// import EOTGLayout from "./pages/EOTGPage/EOTGLayout";
-// import EOTGPage from "./pages/EOTGPage";
-
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import CouncilMembers from "./pages/CouncilMembersPage/CouncilMembers";
-import Events from "./pages/Events/Events";
-import AboutUs from "./pages/AboutUs/AboutUs";
-import Funding from "./pages/FundingPage/Funding";
-import Accomplishments from "./pages/Accomplishments";
-import Page from "./components/Page";
 import Main from "./pages/MainPage/Main";
-import RedirectComponent from "./components/RedirectComponent";
+import NotFound from "./pages/NotFound/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
-import ProfiledComponent from "./util/ProfiledComponent";
 
 function App() {
   return (
     <>
-      <Router>
+      {/* opt in to React Router v7's behavior now, which also silences its console warnings */}
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
         <Routes>
-          {/* The homepage draws its own nav bar and footer */}
+          {/* The site is one page. Each of these paths is the homepage with one section opened in place
+              (see MainPage/useOpenSection.ts), so the old page addresses still work. */}
           <Route path="/" element={<Main />} />
+          <Route path="/about-us" element={<Main />} />
+          <Route path="/events" element={<Main />} />
+          <Route path="/council-members" element={<Main />} />
+          <Route path="/accomplishments" element={<Main />} />
+          <Route path="/funding" element={<Main />} />
 
-          <Route element={<Page />}>
-            {/* Routes with the NavBar */}
-            <Route path="/events" element={<Events />} />
-            <Route path="/council-members" element={<CouncilMembers />} />
-            <Route path="/about-us" element={<AboutUs />} />
-            <Route path="/accomplishments" element={<Accomplishments />} />
-            <Route path="/funding" element={<Funding />} />
-            
-          </Route>
-
-          {/* <Route element={<PageNoHeader />}> */}
-          {/* Routes without the NavBar */}
-          {/* <Route
-              path="/eotg"
-              element={
-                <EOTGLayout>
-                  <EOTGPage />
-                </EOTGLayout>
-              }
-            />
-          </Route> */}
-
-          {/* Redirect /discord to the Discord invite link */}
-          <Route path="/discord" element={<RedirectComponent />} />
+          {/* /discord says "Opening Discord" and sends the visitor to the invite link */}
+          <Route path="/discord" element={<NotFound discord />} />
+          {/* any other address: the "page not found" screen */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
     </>
   );
-  // Uncomment the following code to use the Profiler for performance measurement
-  //Profiler Below:
-  // return (
-  //   <>
-  //     <Router>
-  //       <ProfiledComponent id="Router">
-  //         <Routes>
-  //           <Route element={
-  //             <ProfiledComponent id="Page">
-  //               <Page />
-  //             </ProfiledComponent>
-  //           }>
-  //             {/* Routes with the NavBar */}
-  //             <Route path="/" element={
-  //               <ProfiledComponent id="MainPage">
-  //                 <Main />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/events" element={
-  //               <ProfiledComponent id="EventsPage">
-  //                 <Events />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/council-members" element={
-  //               <ProfiledComponent id="CouncilMembersPage">
-  //                 <CouncilMembers />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/about-us" element={
-  //               <ProfiledComponent id="AboutUsPage">
-  //                 <AboutUs />
-  //               </ProfiledComponent>
-  //             } />
-  //           </Route>
-  //           {/* <Route element={<PageNoHeader />}> */}
-  //           {/* Routes without the NavBar */}
-  //           {/* <Route
-  //               path="/eotg"
-  //               element={
-  //                 <EOTGLayout>
-  //                   <EOTGPage />
-  //                 </EOTGLayout>
-  //               }
-  //             />
-  //           </Route> */}
-  //           {/* Redirect /discord to the Discord invite link */}
-  //           <Route path="/discord" element={
-  //             <ProfiledComponent id="RedirectComponent">
-  //               <RedirectComponent />
-  //             </ProfiledComponent>
-  //           } />
-  //         </Routes>
-  //       </ProfiledComponent>
-  //     </Router>
-  //   </>
-  // );
 }
 
 export default App;

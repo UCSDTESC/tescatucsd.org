@@ -11,12 +11,28 @@
   --stf-text: #1f2933;
   --stf-muted: #5f6b7a;
   --stf-gold: #f5b700;
+  --stf-link: #11426b; /* blue text and outlines on the panel */
+  --stf-warn: #b42318;
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 1000;
   font-family: inherit;
   color: var(--stf-text);
+}
+
+/* dark mode (the switch in the nav bar, src/components/site/theme.ts): the panel turns dark
+   and the blue header and bubbles get deeper */
+:root[data-theme="dark"] .stf-chat {
+  --stf-blue: #0b2b47;
+  --stf-blue-dark: #071d31;
+  --stf-bg: #0a121c;
+  --stf-soft: #131f2d;
+  --stf-line: #1b2938;
+  --stf-text: #dddad3;
+  --stf-muted: #8a95a1;
+  --stf-link: #8fb9de;
+  --stf-warn: #ff9c8f;
 }
 
 /* ---------- launcher button ---------- */
@@ -176,15 +192,15 @@
   text-underline-offset: 2px;
 }
 .stf-chat__bubble--assistant a {
-  color: var(--stf-blue);
+  color: var(--stf-link);
 }
 
 .stf-chat__email-button {
   display: inline-block;
   padding: 7px 12px;
-  border: 1.5px solid var(--stf-blue);
+  border: 1.5px solid var(--stf-link);
   border-radius: 999px;
-  color: var(--stf-blue);
+  color: var(--stf-link);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -204,13 +220,13 @@
   padding: 8px 12px;
   border: 1px solid var(--stf-line);
   border-radius: 999px;
-  background: #fff;
-  color: var(--stf-blue);
+  background: var(--stf-bg);
+  color: var(--stf-link);
   font-size: 13.5px;
   cursor: pointer;
 }
 .stf-chat__suggestions button:hover {
-  border-color: var(--stf-blue);
+  border-color: var(--stf-link);
   background: var(--stf-soft);
 }
 
@@ -255,10 +271,10 @@
   padding: 6px 6px 6px 14px;
   border: 1px solid var(--stf-line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--stf-bg);
 }
 .stf-chat__form:focus-within {
-  border-color: var(--stf-blue);
+  border-color: var(--stf-link);
 }
 .stf-chat__form textarea {
   flex: 1;
@@ -302,10 +318,10 @@
   text-align: center;
 }
 .stf-chat__note a {
-  color: var(--stf-blue);
+  color: var(--stf-link);
 }
 .stf-chat__warn {
-  color: #b42318;
+  color: var(--stf-warn);
 }
 
 /* ---------- phones: full screen ---------- */

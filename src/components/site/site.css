@@ -1,0 +1,337 @@
+/*
+ * Styles shared by every page of the site: colors, fonts, buttons, the nav bar, the phone menu,
+ * section headings and the footer. Every rule sits inside `.tesc-site` (the wrapper <div> in Main.tsx), so nothing leaks out.
+ * The homepage's sections are in src/pages/MainPage/home.css, nested the same way.
+ */
+
+/* Lenis (smooth scrolling, SmoothScroll.tsx) adds these classes to <html> while it is on */
+/* always keep room for the scrollbar, so hiding it (the intro, the phone menu) never makes the page jump sideways */
+html{scrollbar-gutter:stable}
+
+/* The page's color behind everything (the same values as --light below), so nothing flashes white while the
+   site loads. Dark mode is `data-theme="dark"` on <html>: the script in index.html sets it before the first
+   paint, and theme.ts changes it when the switch in the nav bar is pressed. */
+html{background:#EDEBE6}
+html[data-theme="dark"]{background:#05090F;color-scheme:dark}
+/* Changing mode: the new colors spread out in a circle from the switch in the nav bar (theme.ts draws the
+   circle). Nothing but the switch itself fades on its own meanwhile. */
+html.theme-swap *:not(.tt,.tt *),html.theme-swap *::before,html.theme-swap *::after{transition:none!important}
+html.theme-swap::view-transition-old(root),html.theme-swap::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+.tesc-site{
+  --blue:#11426B;
+  --blue-deep:#0C3152;
+  --dark:#373536;
+  --light:#EDEBE6; /* the page's background: a warm paper gray */
+  --white:#FFFFFF;
+  --mute:#6B696A;
+  --soft:#F6F5F1;
+  --gold:#FFCD00; /* the one accent color: hover and pressed states, highlights, key numbers */
+  --tint:#C9DCEC; /* pale blue: marker highlights, placeholder portraits */
+  --skel:#DDDAD3; /* a box that stands in for an image that is still loading */
+  --line:#D5D2CA;
+  /* The colors from here to --marker are for things that sit on the page itself, and they swap in dark mode
+     (the "dark mode" block near the end of this file). --blue, --blue-deep, --dark, --white, --gold and --tint
+     stay what they are; --blue, --blue-deep and --dark only get deeper in dark mode. */
+  --ink:#11426B; /* blue text, outlines and filled buttons on the page */
+  --ink-deep:#0C3152; /* the same, hovered */
+  --on-ink:#FFFFFF; /* text on something filled with --ink */
+  --text:#373536; /* body text */
+  --card:#FFFFFF; /* a surface raised off the page: the nav bar, cards, the search box */
+  --plate:#FFFFFF; /* the backing behind logos. It stays light in dark mode, so dark logos can still be read */
+  --hair:rgba(17,66,107,.25); /* a thin outline */
+  --marker:#FFCD00; /* the highlighter pen over key words */
+  --paper:#FFFFFF; /* white paper: the frame around a photo or a poster */
+  --unlit:none; /* a filter for logo tiles and stickers, whose white is part of the picture: none here, dimmer in dark mode */
+  /* corners: posters and photos are nearly square (sm), cards are md or lg, buttons and chips are pills */
+  --r-sm:4px;--r-md:12px;--r-lg:20px;--r-pill:999px;
+  /* shadows: 1 = resting on the page, 2 = a card, 3 = lifted (hover, picked) */
+  --shadow-1:0 1px 2px rgba(17,66,107,.08);
+  --shadow-2:0 1px 2px rgba(17,66,107,.06),0 18px 40px -18px rgba(17,66,107,.28);
+  --shadow-3:0 2px 4px rgba(17,66,107,.08),0 32px 52px -22px rgba(12,49,82,.5);
+  --shadow:var(--shadow-2);
+  /* how long things take: fast = a press, dur = a hover, slow = something moving across the page */
+  --dur-fast:.18s;--dur:.4s;--dur-slow:.7s;
+  --display:"PT Sans",system-ui,sans-serif;
+  --body:"Lato",system-ui,sans-serif;
+  --pad:clamp(20px,3.9vw,56px);
+  --gutter:12px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+
+  font-family:var(--body);color:var(--text);background:var(--light);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;
+
+  & *{box-sizing:border-box;margin:0;padding:0}
+  & img{display:block;max-width:100%}
+  & [hidden]{display:none!important}
+  & a{color:inherit;text-decoration:none}
+  & button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  & :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+  & h1,& h2,& h3{font-family:var(--display);font-weight:700;line-height:1.02;letter-spacing:-.01em}
+  /* a section's title says what the section is for, in a few words, with no gray line under it */
+  .h2{font-size:clamp(42px,5.3vw,76px);max-width:24ch;text-wrap:balance}
+  .phone-only{display:none}
+  & svg.ico{width:18px;height:18px;flex:none}
+
+  /* "Skip to content": hidden until the Tab key reaches it, then it drops in over the nav bar (SiteNav.tsx) */
+  .skip{position:fixed;z-index:130;top:12px;left:12px;padding:15px 22px;border-radius:var(--r-pill);background:var(--blue);color:var(--white);font:700 15px/1 var(--body);translate:0 -90px;transition:translate var(--dur) var(--ease)}
+  .skip:focus-visible{translate:0 0;outline-color:var(--gold)}
+  .skip:hover,.skip:active{background:var(--blue-deep)}
+  & main:focus{outline:0}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:10px;font:700 15px/1 var(--body);padding:15px 24px;border-radius:var(--r-pill);border:1.5px solid currentColor;white-space:nowrap;transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}
+  .btn svg{width:16px;height:16px;flex:none;transition:transform .35s var(--ease)}
+  .btn:hover svg{transform:translateX(4px)}
+  .btn:active{transform:scale(.97)}
+  .btn--blue{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+  .btn--blue:hover{background:var(--ink-deep);border-color:var(--ink-deep)}
+  .btn--white{background:var(--white);color:var(--blue);border-color:var(--white)}
+  .btn--white:hover{background:transparent;color:var(--white)}
+  .btn--line-blue{color:var(--ink)}
+  .btn--line-blue:hover{background:var(--ink);color:var(--on-ink)}
+  .btn--line-dark{color:var(--text)}
+  .btn--line-dark:hover{background:var(--text);color:var(--on-ink)}
+  .btn--line-white{color:var(--white)}
+  .btn--line-white:hover{background:var(--white);color:var(--blue)}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+
+  /* nav: a white bar with a thin line under it, on every section; past the hero the logo fades in */
+  .nav{position:fixed;z-index:50;top:0;left:0;right:0;color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--hair)}
+  .nav-bar{position:relative;height:72px;display:flex;align-items:center;justify-content:center;padding:0 var(--pad)}
+  .brand{position:absolute;top:50%;left:var(--pad);translate:-16px -50%;font:700 28px/1 var(--display);letter-spacing:.2em}
+  /* right side: the Portal (another website, so a button, not a section link), then the light and dark mode switch */
+  .nav-actions{position:absolute;top:50%;right:var(--pad);translate:0 -50%;display:flex;align-items:center;gap:10px}
+  .nav-actions .btn{padding:13px 22px;font-size:16px}
+  .nav-actions .btn svg{width:16px;height:16px}
+  .brand{opacity:0;visibility:hidden;transition:opacity .4s .15s,translate .6s var(--ease) .1s,visibility .4s .15s}
+  .nav.past-hero .brand{opacity:1;visibility:visible;translate:0 -50%}
+  .nav ul{display:flex;gap:clamp(24px,3vw,44px);list-style:none;font:700 17px/1 var(--body);white-space:nowrap}
+  .nav ul a{position:relative}
+  .nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+  .nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
+  .menu-btn{display:none;align-items:center;gap:8px;padding:9px 14px;border:1.5px solid currentColor;border-radius:var(--r-pill);font:700 15px/1 var(--body)}
+  /* phone menu */
+  /* it is always in the page: shut, it is clipped away to nothing from the bottom up; open, the white sheet
+     unrolls downward and the links rise in one after another */
+  .sheet{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:var(--card);color:var(--ink);padding:0 24px 32px;overflow-y:auto;
+    visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--ease),visibility 0s .45s}
+  .sheet.is-open{visibility:visible;clip-path:inset(0);transition:clip-path .6s var(--ease)}
+  .sheet li,.sheet-actions{opacity:0;translate:0 22px;transition:opacity .2s,translate .2s}
+  .sheet.is-open li,.sheet.is-open .sheet-actions{opacity:1;translate:0 0;transition:opacity .5s var(--ease) var(--d,.12s),translate .7s var(--ease) var(--d,.12s)}
+  .sheet li:nth-child(2){--d:.17s}
+  .sheet li:nth-child(3){--d:.22s}
+  .sheet li:nth-child(4){--d:.27s}
+  .sheet li:nth-child(5){--d:.32s}
+  .sheet-more li{--d:.36s}
+  .sheet-more li:nth-child(2){--d:.4s}
+  .sheet-more li:nth-child(3){--d:.44s}
+  .sheet.is-open .sheet-actions{--d:.48s}
+  .sheet-bar{height:76px;margin:0 -8px 0 -4px;display:flex;align-items:center;justify-content:space-between}
+  .sheet-bar b{font:700 24px/1 var(--display);letter-spacing:.2em}
+  .sheet .menu-btn{display:inline-flex}
+  .sheet ul{list-style:none;margin-top:28px;display:flex;flex-direction:column}
+  .sheet li a{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font:700 36px/1.1 var(--display);border-bottom:1px solid var(--light)}
+  /* the section you are reading is marked, so the menu doubles as a "you are here" */
+  .sheet-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .sheet-actions .btn{justify-content:center;padding:18px 22px;font-size:17px}
+  .sheet-actions .btn svg{width:18px;height:18px}
+  /* on the "page not found" screen the logo always shows (the homepage fades it in past its hero) */
+  .nav.is-solid .brand{opacity:1;visibility:visible;transition:none}
+  .nav.is-solid .brand{translate:0 -50%}
+  /* mid-size screens: the section links move left, so they don't run into the Portal button */
+  @media (max-width:1080px) and (min-width:901px){
+    .nav-bar{justify-content:flex-start;padding-left:calc(var(--pad) + 124px)}
+  }
+  @media (max-width:1000px) and (min-width:901px){
+    .nav ul{gap:20px;font-size:16px}
+  }
+  /* the current section is marked by one line that slides between the links (SiteNav.tsx) */
+  .nav nav{position:relative}
+  .nav-ink{position:absolute;left:0;top:0;height:1px;opacity:0;background:currentColor;pointer-events:none;transition:translate .5s var(--ease),width .5s var(--ease),opacity .3s}
+  .nav ul a[aria-current]::after{transform:scaleX(0)}
+  .sheet li a[aria-current]::after{content:"You are here";font:700 13px/1 var(--body);padding:7px 11px;border-radius:var(--r-pill);background:var(--light);color:var(--ink)}
+  .sheet .sheet-more{margin-top:20px}
+  .sheet .sheet-more a{font-size:22px;padding:11px 0}
+
+  /* the light and dark mode switch (ThemeToggle.tsx): a pill with a knob, outlined like the Portal button.
+     Light mode: the knob is a sun on the left. Dark mode: it slides right and becomes a crescent moon (a dark
+     circle, .tt-bite, slides over the disc), the rays shrink away and two stars come out on the left. */
+  /* it is as tall as the Portal button beside it (45px) */
+  .tt{position:relative;flex:none;width:82px;height:45px;border-radius:var(--r-pill);border:1.5px solid currentColor;color:var(--ink);transition:background var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),scale var(--dur-fast) var(--ease)}
+  .tt-knob{position:absolute;left:6px;top:50%;width:31px;height:31px;translate:0 -50%;transition:translate var(--dur) var(--ease)}
+  .tt-knob svg{display:block;width:100%;height:100%;overflow:visible}
+  .tt-disc{fill:currentColor;transform-box:fill-box;transform-origin:center;transition:scale var(--dur) var(--ease)}
+  .tt-bite{translate:12px -12px;transition:translate var(--dur) var(--ease)}
+  .tt-rays{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:scale var(--dur) var(--ease),rotate var(--dur) var(--ease),opacity var(--dur-fast)}
+  .tt-stars{position:absolute;left:15px;top:13px;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:12px 13px 0 -.5px currentColor,15px -2px 0 -1px currentColor;opacity:0;scale:.4;transition:opacity var(--dur),scale var(--dur) var(--ease)}
+  .tt[aria-checked="true"] .tt-knob{translate:36px -50%}
+  .tt[aria-checked="true"] .tt-disc{scale:1.7}
+  .tt[aria-checked="true"] .tt-bite{translate:0 0}
+  .tt[aria-checked="true"] .tt-rays{scale:.3;rotate:90deg;opacity:0}
+  .tt[aria-checked="true"] .tt-stars{opacity:1;scale:1}
+  /* (only where there is a mouse: on a touch screen a hover style would stay stuck on after a tap) */
+  @media (hover:hover){
+    .tt:hover{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+    .tt:hover .tt-rays{rotate:45deg}
+  }
+  .tt:active{scale:.94}
+  /* the copy beside the Menu button, for phones (the nav bar's buttons are hidden there) */
+  .tt--bar{display:none}
+
+  /* the button that opens and closes a homepage section (OpenButton in Expand.tsx): both labels share one spot and crossfade */
+  .open-btn{display:inline-grid;justify-items:center;align-items:center}
+  .open-btn > span{grid-area:1/1;transition:opacity .35s var(--ease),translate .35s var(--ease)}
+  .open-btn[aria-expanded="false"] > span:last-child,.open-btn[aria-expanded="true"] > span:first-child{opacity:0;translate:0 8px;pointer-events:none}
+  .open-btn[aria-expanded="true"] > span:first-child{translate:0 -8px}
+
+  /* filter chips (Chips.tsx): one white track, and a blue pill that slides behind the picked chip */
+  .chips{position:relative;display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:24px;background:var(--card);box-shadow:var(--shadow-1)}
+  .chip-pill{position:absolute;left:0;top:0;border-radius:var(--r-pill);background:var(--ink);transition:translate .45s var(--ease),width .45s var(--ease),height .45s var(--ease),opacity .2s}
+  .chip{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:var(--r-pill);font:700 14px/1.2 var(--body);color:var(--text);white-space:nowrap;transition:color .35s var(--ease),background .3s}
+  .chip span{font-weight:400;font-size:13px;color:var(--mute);transition:color .35s}
+  .chip:hover:not([aria-pressed="true"]){background:var(--soft)}
+  .chip[aria-pressed="true"]{color:var(--on-ink)}
+  .chip[aria-pressed="true"] span{color:inherit;opacity:.7}
+
+  /* the pill that closes an open homepage section from anywhere inside it (CloseBar in Expand.tsx) */
+  .close-bar{position:fixed;z-index:60;left:50%;bottom:24px;translate:-50% 24px;opacity:0;pointer-events:none;transition:translate .5s var(--ease),opacity .3s}
+  .close-bar.is-on{translate:-50% 0;opacity:1;pointer-events:auto}
+  .close-bar-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px 15px 20px;border-radius:var(--r-pill);background:var(--blue-deep);color:var(--white);font:700 15px/1 var(--body);white-space:nowrap;box-shadow:0 18px 40px -12px rgba(3,18,33,.6),0 0 0 1px rgba(255,255,255,.08) inset;transition:background .3s,scale .3s var(--ease)}
+  .close-bar-btn svg{width:17px;height:17px;rotate:-90deg;transition:translate .3s var(--ease)}
+  .close-bar-btn:hover{background:var(--blue);scale:1.03}
+  .close-bar-btn:hover svg{translate:0 -2px}
+
+  /* the moving light behind a dark section (BandShader.tsx). It sits between the section's flat color and its
+     content, covers at most the first 1200px (an open section can be several screens tall), and fades in */
+  .has-shader{position:relative;isolation:isolate}
+  .band-shader{position:absolute;z-index:-1;inset:0 0 auto;height:min(100%,1200px);pointer-events:none;opacity:0;transition:opacity 1.4s;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 160px),transparent);mask-image:linear-gradient(#000 calc(100% - 160px),transparent)}
+  .foot .band-shader,.archive .band-shader{-webkit-mask-image:none;mask-image:none}
+  .band-shader.is-on{opacity:1}
+
+  /* a TESC flyer drawn from an event's details, for events with no poster yet (EventFlyer.tsx) */
+  .flyer{container-type:inline-size;aspect-ratio:4/5;background:var(--blue);color:var(--white);overflow:hidden;border-radius:var(--r-sm);box-shadow:0 22px 40px -16px rgba(12,49,82,.6)}
+  .flyer-sheet{position:relative;height:100%;display:flex;flex-direction:column;padding:9cqw 8cqw 7cqw}
+  .flyer-sheet::after{content:"";position:absolute;right:-26cqw;bottom:-26cqw;width:74cqw;aspect-ratio:1;border-radius:50%;border:5cqw solid var(--gold);opacity:.85}
+  .flyer p{position:relative;z-index:1;margin:0;max-width:none;color:inherit}
+  .flyer-top{font:700 4.2cqw/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)!important}
+  .flyer-name{margin-top:7cqw!important;font:700 10.5cqw/1.02 var(--display)!important;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .flyer-date{margin-top:auto!important;display:flex;align-items:baseline;gap:3cqw;color:var(--gold)!important}
+  .flyer-date b{font:700 15cqw/1 var(--display)}
+  .flyer-when{margin-top:2.5cqw!important;font:400 4.6cqw/1.35 var(--body)!important;color:rgba(255,255,255,.85)!important}
+  .flyer-mark{margin-top:5cqw!important;padding-top:4cqw;border-top:1px solid rgba(255,255,255,.25);font:700 5cqw/1 var(--display)!important;letter-spacing:.3em}
+
+  /* section heading: a title and a short line under it, with an optional button on the right */
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 48px;flex-wrap:wrap}
+
+  /* footer, top to bottom: the email address and round social buttons beside two link columns; a thin line;
+     the policy text beside "Back to top" and the copyright */
+  .foot{background:var(--blue);color:var(--white);padding:clamp(56px,5.5vw,84px) var(--pad) 0;overflow:hidden}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:48px 72px}
+  .foot-cta{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+  .foot-mail{font:700 clamp(26px,2.9vw,42px)/1.1 var(--display);letter-spacing:-.01em}
+  .social{list-style:none;display:flex;gap:12px}
+  .social a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
+  .social svg{width:20px;height:20px}
+  .cols{display:flex;gap:clamp(48px,7vw,112px)}
+  .cols h3{font:400 13px/1 var(--body);color:rgba(255,255,255,.6);margin-bottom:18px}
+  .cols ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:17px}
+  /* a footer link draws a gold line under itself */
+  .cols a,.top-link,.foot-mail{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size var(--dur) var(--ease),color var(--dur-fast)}
+  .cols a:hover,.top-link:hover,.foot-mail:hover{background-size:100% 2px}
+  .cols a:active,.top-link:active,.foot-mail:active{color:var(--gold)}
+  .foot-base{display:flex;justify-content:space-between;align-items:flex-end;gap:32px 64px;margin-top:clamp(44px,5vw,72px);padding:26px 0 30px;border-top:1px solid rgba(255,255,255,.2)}
+  .policy{max-width:76ch;font-size:13px;line-height:1.5;color:rgba(255,255,255,.7)}
+  .legal{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
+  .legal small{font-size:13px;color:rgba(255,255,255,.7)}
+  .top-link{display:inline-flex;align-items:center;gap:6px;font:700 14px/1 var(--body)}
+  .top-link svg{width:16px;height:16px}
+
+  /* feedback: everything you can press answers twice. Pointing at it changes it (often to gold, the accent
+     color), and pressing it pushes it in a little. Each section's own file adds what is specific to it. */
+  & ::selection{background:var(--gold);color:var(--blue-deep)}
+  & a,& button{-webkit-tap-highlight-color:transparent}
+  .on-dark :focus-visible{outline-color:var(--gold)}
+  .on-dark .btn--white:hover,.on-dark .btn--line-white:hover{background:var(--gold);border-color:var(--gold);color:var(--blue-deep)}
+  .menu-btn{transition:background var(--dur-fast),color var(--dur-fast),scale var(--dur-fast) var(--ease)}
+  .menu-btn:hover{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+  .menu-btn:active,.chip:active,.close-bar-btn:active{scale:.96}
+  /* the wordmark: a short gold line draws under it */
+  .brand::after{content:"";position:absolute;left:0;right:.2em;bottom:-7px;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform var(--dur) var(--ease)}
+  .brand:hover::after{transform:scaleX(1)}
+  .sheet li a{transition:padding var(--dur) var(--ease),box-shadow var(--dur-fast)}
+  .sheet li a:hover,.sheet li a:active{padding-left:12px;box-shadow:inset 4px 0 0 var(--gold)}
+  .social a{transition:background var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),scale var(--dur-fast) var(--ease),translate var(--dur) var(--ease)}
+  .social a:hover{background:var(--gold);color:var(--blue-deep);border-color:var(--gold);translate:0 -3px}
+  .social a:active{scale:.92;translate:0 0}
+
+  /* responsive */
+  @media (max-width:900px){
+    /* nav: one bar with the wordmark and a large Menu button that is easy to tap */
+    .nav-bar{height:76px;justify-content:flex-end;padding:0 16px 0 20px}
+    .nav ul,.nav-actions{display:none}
+    .menu-btn{display:inline-flex;min-height:52px;padding:0 22px;gap:10px;font-size:17px}
+    .tt--bar{display:block;margin-right:12px}
+    .menu-btn svg.ico{width:22px;height:22px}
+    .brand{left:20px;font-size:26px}
+  }
+  @media (max-width:760px){
+    --pad:24px;
+    font-size:16px;
+    .desk-only{display:none!important}
+    .phone-only{display:revert}
+    .h2{font-size:40px;line-height:1.05}
+    .sec-head{gap:10px}
+
+    .foot{padding:52px 24px 0}
+    .foot-top{flex-direction:column;gap:40px}
+    .foot-mail{font-size:25px}
+    .social a{width:56px;height:56px}
+    .social svg{width:22px;height:22px}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px 16px}
+    .cols ul{font-size:18px;gap:0}
+    .cols a{display:inline-block;padding:10px 0 4px;margin-bottom:6px}
+    .chip{min-height:44px;padding:9px 18px}
+    .chips{border-radius:28px}
+    .foot-base{flex-direction:column;align-items:flex-start;gap:24px;margin-top:40px}
+    .legal{align-items:flex-start;text-align:left}
+    .top-link{order:-1;font-size:15px;padding:14px 0 4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    & *{transition-duration:0s!important}
+  }
+}
+
+/* dark mode. The page turns near-black navy, and text and outlines turn pale. The blue and dark bands get
+   deeper, photo frames and logo plates turn gray, and logo tiles, stickers and the moving light behind the
+   bands are dimmed. Only the color names listed here change; a rule that needs more than that says so next to
+   itself (search the CSS files for data-theme). */
+:root[data-theme="dark"] .tesc-site{
+  --blue:#0B2B47;
+  --blue-deep:#071D31;
+  --dark:#1B1A1B;
+  --light:#05090F;
+  --soft:#131F2D;
+  --mute:#8A95A1;
+  --skel:#111C29;
+  --line:#1B2938;
+  --ink:#8FB9DE;
+  --ink-deep:#B9D6EE;
+  --on-ink:#05090F;
+  --text:#DDDAD3;
+  --card:#0A121C;
+  --plate:#AEB7C2;
+  --paper:#9EA9B5;
+  --unlit:brightness(.66);
+  --hair:rgba(143,185,222,.26);
+  --marker:rgba(255,205,0,.26);
+  --shadow-1:0 1px 2px rgba(0,0,0,.5);
+  --shadow-2:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.8);
+  --shadow-3:0 2px 4px rgba(0,0,0,.5),0 32px 52px -22px rgba(0,0,0,.9);
+
+  /* the moving light behind the bands is drawn in the light-mode blues (BandShaderCanvas.tsx), so it is turned down */
+  .band-shader{filter:brightness(.55)}
+}

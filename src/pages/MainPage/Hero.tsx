@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Icon from "./Icon";
-import SectionLink from "./SectionLink";
+import Icon from "../../components/site/Icon";
+import SectionLink from "../../components/site/SectionLink";
 import { gsap, ScrollTrigger, prefersReducedMotion, scroller } from "./motion";
 import { PHOTOS, POSTERS, STACK_LOGOS, type HomeEvent } from "./home-data";
+import { hasPoster } from "../../components/site/events";
 
 const ACRONYM = [
   ["T", "Triton"],
@@ -22,13 +23,15 @@ const INTRO_SEEN_KEY = "tesc-intro-seen";
 
 let introPlayed = false; // also stops a replay when you leave the homepage and come back
 
-// The intro plays once per visitor, and only when motion is welcome.
-// Add ?intro to the URL to see it again.
+// The intro plays once per browser tab, and only when motion is welcome. sessionStorage belongs to
+// one tab: it survives a refresh but starts empty in a new tab, so a new tab plays the intro again
+// and a refresh does not. Add ?intro to the URL to see it again.
 function shouldPlayIntro() {
   if (introPlayed || prefersReducedMotion()) return false;
   if (/[?&]intro\b/.test(window.location.search)) return true;
+  if (window.location.hash) return false; // a link to a section (for example /#events) goes straight there
   try {
-    return localStorage.getItem(INTRO_SEEN_KEY) !== "1";
+    return sessionStorage.getItem(INTRO_SEEN_KEY) !== "1";
   } catch {
     return true; // browser storage is blocked
   }
@@ -99,7 +102,7 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
 
   // The poster cards show the six newest TESC events from the portal, and each one links to its event page.
   // They stay blank while the events load. With fewer than two event posters, they show the old posters instead.
-  const live = events.filter((e) => e.image).slice(0, 6);
+  const live = events.filter((e) => hasPoster(e.image)).slice(0, 6);
   const liveKey = live.map((e) => e.id).join(",");
   const posters = useMemo<Poster[]>(
     () =>
@@ -252,13 +255,13 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
         startCycles();
       };
 
-      if (!playIntro) {
+      /* intro: rapid cuts through TESC photos and posters, then the window grows into the hero frame */
+      const loader = loaderRef.current;
+      if (!playIntro || !loader) {
         go();
         return;
       }
 
-      /* intro: rapid cuts through TESC photos and posters, then the window grows into the hero frame */
-      const loader = loaderRef.current!;
       const win = loader.querySelector<HTMLElement>(".intro-win")!;
       const bar = loader.querySelector<HTMLElement>(".intro-bar b")!;
       const imgs = Array.from(win.querySelectorAll("img"));
@@ -275,12 +278,13 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
         scroller.lenis?.start();
         ScrollTrigger.refresh();
         try {
-          localStorage.setItem(INTRO_SEEN_KEY, "1");
+          sessionStorage.setItem(INTRO_SEEN_KEY, "1");
         } catch {
-          /* not saved: the intro plays again next visit */
+          /* not saved: the intro plays again on the next refresh */
         }
       };
       const rand = (a: number, b: number) => a + Math.random() * (b - a);
+      const fit = Math.min(1, window.innerWidth / 440); // on a phone the cuts shrink to stay inside the screen
       // wait for the images, but never longer than 1.8 seconds
       const ready = Promise.race([
         Promise.all(imgs.map((im) => im.decode().catch(() => {}))),
@@ -297,8 +301,8 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
               imgs.forEach((o) => o.classList.toggle("is-on", o === im));
               const [w, h] = k === last ? [300, 375] : INTRO_SHAPES[k % INTRO_SHAPES.length];
               gsap.set(win, {
-                width: w,
-                height: h,
+                width: w * fit,
+                height: h * fit,
                 x: k === last ? 0 : rand(-24, 24),
                 y: k === last ? 0 : rand(-18, 18),
                 rotation: k === last ? 0 : rand(-3, 3),
@@ -316,6 +320,8 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
               gsap
                 .timeline({ onComplete: finish })
                 .to(win, { left: r.left + r.width / 2, top: r.top + r.height / 2, width: r.width, height: r.height, borderRadius: 0, duration: 1.15, ease: "expo.inOut" })
+                // the window now covers the hero photo exactly (the same picture): fade it into the photo instead of cutting
+                .to(win, { autoAlpha: 0, duration: 0.35, ease: "power1.out" })
                 .to(loader.querySelectorAll(".intro-mark, .intro-bar"), { autoAlpha: 0, duration: 0.4 }, 0)
                 .to(loader, { backgroundColor: "rgba(12,49,82,0)", duration: 0.7, ease: "power2.inOut" }, 0.45)
                 .call(go, undefined, 0.7),
@@ -386,8 +392,10 @@ export default function Hero({ events, loading }: { events: HomeEvent[]; loading
         </div>
         <div className="montage">
           <div className="mframe" data-depth=".35">
+            {/* the first photo is what the visitor sees first, so it downloads before the other three
+                (React 18 only knows this attribute in lowercase) */}
             {PHOTOS.map((src, i) => (
-              <img key={src} src={src} alt="TESC students at a council event" decoding="async" className={i === 0 ? "is-on" : undefined} />
+              <img key={src} src={src} alt="TESC students at a council event" decoding="async" {...{ fetchpriority: i === 0 ? "high" : "low" }} className={i === 0 ? "is-on" : undefined} />
             ))}
           </div>
           <PosterCard posters={postersA} side="a" depth="1.4" active={cycling} delay={0} />

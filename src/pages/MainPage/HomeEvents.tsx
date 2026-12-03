@@ -1,139 +1,259 @@
-import { useLayoutEffect, useRef } from "react";
-import { Link } from "react-router-dom";
-import Icon from "./Icon";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import EventFlyer from "../../components/site/EventFlyer";
+import Icon from "../../components/site/Icon";
+import { hasPoster, sanDiego } from "../../components/site/events";
+import Expand, { CloseBar, OpenButton } from "./Expand";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "./motion";
+import { useOpenSection } from "./useOpenSection";
 import type { HomeEvent } from "./home-data";
 
-// The portal stores dates in UTC; TESC events happen in San Diego.
-const dateParts = (options: Intl.DateTimeFormatOptions) => {
-  const formatter = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", ...options });
-  return (date: string) => {
-    const parsed = new Date(date);
-    return Number.isNaN(parsed.getTime()) ? "" : formatter.format(parsed);
+const dayOf = sanDiego({ weekday: "long", month: "long", day: "numeric" }); // "Tuesday, January 5"
+const timeOf = sanDiego({ hour: "numeric", minute: "2-digit" }); // "11:00 AM"
+const fullDateOf = sanDiego({ month: "long", day: "numeric", year: "numeric" }); // "November 12, 2026"
+const shortDateOf = sanDiego({ month: "short", day: "numeric" });
+const ymdOf = sanDiego({ year: "numeric", month: "numeric", day: "numeric" });
+
+/** When and where, as one plain sentence: "Tuesday, January 5 at 11 AM, Warren Mall" or "Held November 12, 2026". */
+function whenAndWhere(event: HomeEvent) {
+  if (!event.upcoming) return event.date ? `Held ${fullDateOf(event.date)}` : "";
+  if (!event.date) return event.location ? `Date to be announced, ${event.location}` : "Date to be announced";
+  const time = timeOf(event.date).replace(":00", "");
+  return `${dayOf(event.date)} at ${time}${event.location ? `, ${event.location}` : ""}`;
+}
+
+/** The event's poster from the portal, or a TESC flyer drawn from its details when it has none yet. */
+function Poster({ event, eager = false }: { event: HomeEvent; eager?: boolean }) {
+  if (hasPoster(event.image)) {
+    return <img src={event.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />;
+  }
+  return <EventFlyer name={event.name} date={event.date} location={event.location} />;
+}
+
+/** UC San Diego's quarter for a date, in San Diego time: "Fall 2026", "Winter 2027" … ("" when there is no date) */
+function quarterOf(date: string | null | undefined) {
+  const ymd = ymdOf(date);
+  if (!ymd) return "";
+  const [month, day, year] = ymd.split("/").map(Number);
+  if (month >= 10 || (month === 9 && day >= 20)) return `Fall ${year}`;
+  if (month <= 3) return `Winter ${year}`;
+  if (month <= 6) return `Spring ${year}`;
+  return `Summer ${year}`;
+}
+
+/** Every past event, newest quarter first. Shown when the section is open (/events). */
+function PastEvents({ events }: { events: HomeEvent[] }) {
+  const quarters: { name: string; events: HomeEvent[] }[] = [];
+  for (const event of events) {
+    const name = quarterOf(event.date) || "No date listed";
+    const last = quarters[quarters.length - 1];
+    if (last?.name === name) last.events.push(event);
+    else quarters.push({ name, events: [event] });
+  }
+  return (
+    <div className="ev-more">
+      {quarters.map((quarter) => (
+        <div className="ev-quarter" key={quarter.name}>
+          <h3 data-stagger>{quarter.name}</h3>
+          <ul className="ev-wall">
+            {quarter.events.map((event) => (
+              <li key={event.id ?? event.name} data-stagger>
+                <a href={event.link}>
+                  <span className="ev-wall-poster">
+                    <Poster event={event} />
+                  </span>
+                  <b>{event.name}</b>
+                  {event.date && <span>{shortDateOf(event.date)}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A row that scrolls sideways: drag it with the mouse, swipe it on a trackpad or phone, or use the arrow buttons. */
+function useRail(ready: boolean) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const start = el.scrollLeft < 4;
+        const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 4;
+        setEnds((was) => (was.start === start && was.end === end ? was : { start, end }));
+      });
+    };
+    // drag with a mouse; a drag longer than a few pixels is not a click on the poster under it
+    let down: { x: number; left: number } | null = null;
+    let dragged = false;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = { x: e.clientX, left: el.scrollLeft };
+      dragged = false;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        el.classList.add("is-dragging");
+      }
+      if (dragged) el.scrollLeft = down.left - dx;
+    };
+    const onUp = () => {
+      down = null;
+      el.classList.remove("is-dragging");
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!dragged) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragged = false;
+    };
+    const noNativeDrag = (e: DragEvent) => e.preventDefault(); // links and images would otherwise be dragged out
+    el.addEventListener("scroll", measure, { passive: true });
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    el.addEventListener("click", onClick, true);
+    el.addEventListener("dragstart", noNativeDrag);
+    const resized = new ResizeObserver(measure);
+    resized.observe(el);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      resized.disconnect();
+      el.removeEventListener("scroll", measure);
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      el.removeEventListener("click", onClick, true);
+      el.removeEventListener("dragstart", noNativeDrag);
+    };
+  }, [ready]);
+
+  const step = (dir: number) => {
+    const el = rail.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: "smooth" });
   };
-};
-const monthOf = dateParts({ month: "short" });
-const dayOf = dateParts({ day: "numeric" });
-const fullDate = dateParts({ month: "long", day: "numeric", year: "numeric" });
+  return { rail, ends, step };
+}
 
-/** "Recent events": upcoming TESC events first, then the most recent past ones, read live from the portal. */
-export default function HomeEvents({ events, loading }: { events: HomeEvent[]; loading: boolean }) {
-  const sectionRef = useRef<HTMLElement>(null);
+/**
+ * The homepage's "Events" section, read live from the portal. One row of posters standing on the same line:
+ * upcoming events first and large, then the newest past ones, smaller. Each poster opens the event on the portal.
+ * "See all events" opens the section in place (/events) and lists every past event by quarter.
+ */
+export default function HomeEvents({ events, loading, failed = false }: { events: HomeEvent[]; loading: boolean; failed?: boolean }) {
+  const { open, toggle } = useOpenSection();
+  const isOpen = open === "events";
+  const upcoming = events.filter((e) => e.upcoming);
+  const past = events.filter((e) => !e.upcoming);
+  const row = [...upcoming, ...past.slice(0, Math.max(3, 8 - upcoming.length))];
+  const { rail, ends, step } = useRail(!loading);
 
-  const shown = events.slice(0, 4);
-  const isUpcoming = (e: HomeEvent) => e.upcoming;
-  const [first, ...rest] = shown;
-  const count = shown.length;
+  // the section's height changes when the events arrive, so the scroll animations below it re-measure
+  useEffect(() => {
+    if (!loading) ScrollTrigger.refresh();
+  }, [loading, events.length]);
 
-  /* tickets rise in one after another, once the events have arrived */
+  // Once the events are in: the posters rise into the row one after another the first time it scrolls into
+  // view. With a mouse, the poster you point at also leans toward the pointer, like a card held in the hand.
   useLayoutEffect(() => {
-    if (loading || count === 0) return;
-    ScrollTrigger.refresh();
-    if (prefersReducedMotion()) return;
+    const el = rail.current;
+    if (loading || !el || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.from(".ticket", { y: 50, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: ".tickets", start: "top 85%" } });
-    }, sectionRef);
+      gsap.from(".ev-card", { y: 48, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, scrollTrigger: { trigger: el, start: "top 82%" } });
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      gsap.utils.toArray<HTMLElement>(".ev-card").forEach((card) => {
+        const poster = card.querySelector<HTMLElement>(".ev-poster");
+        if (!poster) return;
+        gsap.set(poster, { transformPerspective: 900 });
+        const rx = gsap.quickTo(poster, "rotationX", { duration: 0.5, ease: "power3.out" });
+        const ry = gsap.quickTo(poster, "rotationY", { duration: 0.5, ease: "power3.out" });
+        const onMove = (e: PointerEvent) => {
+          const box = poster.getBoundingClientRect();
+          ry(((e.clientX - box.left) / box.width - 0.5) * 9);
+          rx(-((e.clientY - box.top) / box.height - 0.5) * 9);
+        };
+        const onLeave = () => {
+          rx(0);
+          ry(0);
+        };
+        card.addEventListener("pointermove", onMove);
+        card.addEventListener("pointerleave", onLeave);
+      });
+    }, el);
     return () => ctx.revert();
-  }, [loading, count]);
+  }, [loading, events.length, rail]);
 
   return (
-    <section className="events" id="events" aria-labelledby="events-h" ref={sectionRef}>
+    <section className="events" id="events" aria-labelledby="events-h">
       <div className="sec-head">
         <div>
           <h2 className="h2" id="events-h">
-            Recent events
+            What's happening at TESC
           </h2>
-          <p className="sub" style={{ marginTop: 12 }}>
-            Upcoming TESC events first, then the most recent past ones.
-          </p>
+        </div>
+        <div className="ev-head-act">
+          <div className="ev-arrows" hidden={ends.start && ends.end}>
+            <button aria-label="Scroll the posters back" onClick={() => step(-1)} disabled={ends.start}>
+              <Icon name="arrow" />
+            </button>
+            <button aria-label="Scroll the posters forward" onClick={() => step(1)} disabled={ends.end}>
+              <Icon name="arrow" />
+            </button>
+          </div>
+          <OpenButton open={isOpen} onClick={() => toggle("events")} more="See all events" less="Show fewer events" controls="events-more" />
         </div>
       </div>
 
-      {loading ? (
-        // blank tickets hold the space while the events load
-        <div className="tickets desk-only" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <div className="ticket is-loading" key={i}>
-              <div className="ticket-img" />
-              <div className="ticket-info" />
-              <div className="ticket-stub" />
-            </div>
-          ))}
-        </div>
-      ) : count === 0 ? (
-        <div className="none">
-          <p>No TESC events are listed right now.</p>
-          <Link className="btn btn--line-blue" to="/events">
-            Open the events page
-          </Link>
-        </div>
-      ) : (
-        <>
-          {/* desktop: each event is a ticket */}
-          <div className="tickets desk-only">
-            {shown.map((event) => (
-              <article className={`ticket${isUpcoming(event) ? " ticket--next" : ""}`} key={event.id}>
-                <div className="ticket-img">{event.image && <img src={event.image} alt={`${event.name} poster`} loading="lazy" />}</div>
-                <div className="ticket-info">
-                  {isUpcoming(event) && <span className="stamp">Upcoming</span>}
-                  <h3>{event.name}</h3>
-                  {event.location && <p>{event.location}</p>}
-                  <a className="btn btn--blue" href={event.link}>
-                    View on the portal
+      <div className="ev-rail" ref={rail} aria-busy={loading}>
+        <ul className="ev-track">
+          {loading
+            ? [0, 1, 2, 3, 4].map((i) => (
+                <li className={`ev-card is-loading${i < 1 ? " is-next" : ""}`} key={i} aria-hidden="true">
+                  <span className="ev-stage">
+                    <span className="ev-poster" />
+                  </span>
+                </li>
+              ))
+            : row.map((event, i) => (
+                <li className={`ev-card${event.upcoming ? " is-next" : ""}`} key={event.id ?? event.name}>
+                  <a href={event.link} aria-label={`${event.name}, ${whenAndWhere(event)}. Open it on the TESC portal`}>
+                    <span className="ev-stage">
+                      <span className="ev-poster">
+                        <Poster event={event} eager={i < 3} />
+                      </span>
+                    </span>
+                    <span className="ev-name">{event.name}</span>
+                    <span className="ev-when">{whenAndWhere(event)}</span>
+                    {event.upcoming && <span className="btn btn--blue ev-cta">Sign up on the portal</span>}
                   </a>
-                </div>
-                <div className="ticket-stub">
-                  <small>{monthOf(event.date)}</small>
-                  <b>{dayOf(event.date)}</b>
-                </div>
-              </article>
-            ))}
-          </div>
+                </li>
+              ))}
+        </ul>
+      </div>
+      {!loading && events.length === 0 &&
+        (failed ? (
+          <p className="none">
+            The events didn't load. See them on the <a href="https://portal.tescatucsd.org">TESC portal</a>.
+          </p>
+        ) : (
+          <p className="none">No TESC events are listed right now.</p>
+        ))}
 
-          {/* phone: one large card, then a short list */}
-          <div className="phone-only">
-            <article className="feat">
-              {first.image && <img src={first.image} alt={`${first.name} poster`} loading="lazy" />}
-              <div className="feat-info">
-                {isUpcoming(first) && <span className="stamp" style={{ alignSelf: "flex-start" }}>Upcoming</span>}
-                <h3>{first.name}</h3>
-                <p className="meta">
-                  <Icon name="calendar" />
-                  {fullDate(first.date)}
-                </p>
-                {first.location && (
-                  <p className="meta">
-                    <Icon name="pin" />
-                    {first.location}
-                  </p>
-                )}
-                <a className="btn btn--blue" href={first.link}>
-                  View on the portal
-                </a>
-              </div>
-            </article>
-            {rest.length > 0 && (
-              <>
-                <h3 className="ev-sub">{rest.some(isUpcoming) ? "More events" : "Earlier events"}</h3>
-                <ul className="ev-list">
-                  {rest.map((event) => (
-                    <li key={event.id}>
-                      <a href={event.link}>
-                        {event.image && <img src={event.image} alt="" loading="lazy" />}
-                        <span>
-                          <b>{event.name}</b>
-                          <small>{fullDate(event.date)}</small>
-                        </span>
-                        <Icon name="chevronRight" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </>
-      )}
+      <Expand open={isOpen} id="events-more">
+        <PastEvents events={past} />
+      </Expand>
+      <CloseBar open={isOpen} section="events" watch=".sec-head .open-btn" label="Show fewer events" onClose={() => toggle("events")} />
     </section>
   );
 }
