@@ -1,0 +1,30 @@
+/*
+ * The "page not found" screen and the /discord screen (NotFound.tsx): a flyer taped to a dark wall, with a
+ * short message beside it. Shared styles (colors, buttons, .flyer) are in src/components/site/site.css.
+ */
+.tesc-site .lost{
+  min-height:100svh;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(40px,7vw,120px);
+  padding:calc(72px + clamp(40px,6vw,88px)) var(--pad) clamp(40px,6vw,88px);background:var(--dark);color:var(--white);
+
+  .band-shader{-webkit-mask-image:none;mask-image:none;height:100%}
+  /* the flyer hangs a little crooked from one strip of tape (the same Blender render as the homepage's posters)
+     and sways once when the page opens */
+  .lost-poster{position:relative;width:clamp(240px,26vw,360px);rotate:-4deg;transform-origin:50% 0;animation:lost-sway 1.6s var(--ease) both}
+  .lost-poster::before{content:"";position:absolute;z-index:1;top:-22px;left:50%;width:132px;height:48px;translate:-50% 0;rotate:3deg;background:url("/home/render/tape-2.webp") center/100% 100% no-repeat}
+  .lost-poster .flyer{box-shadow:0 30px 50px -20px rgba(0,0,0,.7)}
+  @keyframes lost-sway{0%{rotate:-13deg;opacity:0}35%{rotate:1deg;opacity:1}65%{rotate:-6deg}100%{rotate:-4deg}}
+  .lost-copy{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:560px}
+  .lost-copy h1{font-size:clamp(44px,5.6vw,84px);text-wrap:balance}
+  .lost-copy p{font-size:clamp(17px,1.4vw,20px);color:rgba(255,255,255,.78);max-width:40ch}
+  .lost-copy .btns{margin-top:12px}
+
+  @media (max-width:760px){
+    grid-template-columns:1fr;justify-items:start;gap:44px;padding:132px 24px 56px;
+    .lost-poster{width:min(64vw,260px);margin-left:8px}
+    .lost-copy .btns{flex-direction:column;align-self:stretch}
+    .lost-copy .btn{justify-content:center;padding:17px 22px;font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lost-poster{animation:none}
+  }
+}

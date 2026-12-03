@@ -2,14 +2,64 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
-    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UCSD TESC</title>
+    <title>UCSD TESC | Triton Engineering Student Council</title>
+    <meta
+      name="description"
+      content="The Triton Engineering Student Council (TESC) connects UC San Diego engineering students with communities, projects, and career building opportunities. Events, 50+ member organizations, and travel and project funding."
+    />
+    <!-- the color of the browser's own bars on phones: white, like the site's nav bar (theme.ts changes it in dark mode) -->
+    <meta name="theme-color" content="#ffffff" />
+    <!-- light or dark mode, decided before anything is drawn so the wrong colors never flash: the visitor's
+         saved choice (src/components/site/theme.ts), or else their device's setting -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("tesc-theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+    <!-- the preview card shown when a link to the site is shared (Discord, iMessage, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TESC at UC San Diego" />
+    <meta property="og:title" content="Triton Engineering Student Council at UC San Diego" />
+    <meta
+      property="og:description"
+      content="Events, 50+ engineering student organizations, and travel and project funding for UC San Diego engineering students."
+    />
+    <meta property="og:url" content="https://tescatucsd.org/" />
+    <meta property="og:image" content="https://tescatucsd.org/home/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- the first hero photo starts downloading with the page, before the script that shows it has loaded
+         (the same file as PHOTOS[0] in src/pages/MainPage/home-data.ts) -->
+    <link rel="preload" as="image" href="/home/montage/photo-slideshow_5.webp" fetchpriority="high" />
+    <!-- Fonts for the site (PT Sans for headings, Lato for text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=PT+Sans:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <!-- Dark mode's filter for stickers and logo tiles (--unlit in site.css). It only softens the brightest
+         tones: white becomes a light gray, and the dark and middle tones (the logo's own colors) stay as they are.
+         Each number is the new brightness for 0%, 25%, 50%, 75% and 100% brightness. -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="soft-white" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .25 .5 .74 .82" />
+          <feFuncG type="table" tableValues="0 .25 .5 .74 .82" />
+          <feFuncB type="table" tableValues="0 .25 .5 .74 .82" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
     <div id="root"></div>
+    <noscript>This site needs JavaScript. You can reach TESC at contact@tescatucsd.org.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
