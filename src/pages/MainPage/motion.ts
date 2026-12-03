@@ -2,12 +2,11 @@
 import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Draggable } from "gsap/Draggable";
 import type Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger, Draggable);
+gsap.registerPlugin(ScrollTrigger);
 
-export { gsap, ScrollTrigger, Draggable };
+export { gsap, ScrollTrigger };
 
 /** True when the visitor's device is set to "reduce motion". Most animations are skipped then. */
 export const prefersReducedMotion = () =>

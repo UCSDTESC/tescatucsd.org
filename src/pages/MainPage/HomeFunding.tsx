@@ -101,7 +101,6 @@ export default function HomeFunding() {
             Get paid back for a conference trip or a project
           </h2>
         </div>
-        <OpenButton open={isOpen} onClick={() => toggle("funding")} more="Read the full rules" less="Hide the rules" controls="funding-more" />
       </div>
 
       <div className="funds-main">
@@ -138,6 +137,7 @@ export default function HomeFunding() {
         </div>
       </div>
 
+      <OpenButton open={isOpen} onClick={() => toggle("funding")} more="Read the full rules" less="Hide the rules" controls="funding-more" />
       <Expand open={isOpen} id="funding-more">
         <div className="funds-rules-stack">
           {KEYS.map((key) => (
@@ -149,7 +149,7 @@ export default function HomeFunding() {
       </Expand>
       {/* the chat assistant only knows the Student Travel Fund */}
       {isOpen && pick === "travel" && <StfChat />}
-      <CloseBar open={isOpen} section="funding" watch=".sec-head .open-btn" label="Hide the funding rules" onClose={() => toggle("funding")} />
+      <CloseBar open={isOpen} section="funding" watch=".open-btn" label="Hide the funding rules" onClose={() => toggle("funding")} />
     </section>
   );
 }

@@ -10,7 +10,7 @@ import type { HomeEvent } from "./home-data";
 const dayOf = sanDiego({ weekday: "long", month: "long", day: "numeric" }); // "Tuesday, January 5"
 const timeOf = sanDiego({ hour: "numeric", minute: "2-digit" }); // "11:00 AM"
 const fullDateOf = sanDiego({ month: "long", day: "numeric", year: "numeric" }); // "November 12, 2026"
-const shortDateOf = sanDiego({ month: "short", day: "numeric" });
+const wallDateOf = sanDiego({ month: "short", day: "numeric", year: "numeric" }); // "Nov 12, 2026"
 const ymdOf = sanDiego({ year: "numeric", month: "numeric", day: "numeric" });
 
 /** When and where, as one plain sentence: "Tuesday, January 5 at 11 AM, Warren Mall" or "Held November 12, 2026". */
@@ -29,46 +29,58 @@ function Poster({ event, eager = false }: { event: HomeEvent; eager?: boolean })
   return <EventFlyer name={event.name} date={event.date} location={event.location} />;
 }
 
-/** UC San Diego's quarter for a date, in San Diego time: "Fall 2026", "Winter 2027" … ("" when there is no date) */
-function quarterOf(date: string | null | undefined) {
+/**
+ * UC San Diego's school year for a date, in San Diego time: "2026–27" runs from fall 2026 (late September)
+ * through summer 2027. "" when there is no date.
+ */
+function schoolYearOf(date: string | null | undefined) {
   const ymd = ymdOf(date);
   if (!ymd) return "";
   const [month, day, year] = ymd.split("/").map(Number);
-  if (month >= 10 || (month === 9 && day >= 20)) return `Fall ${year}`;
-  if (month <= 3) return `Winter ${year}`;
-  if (month <= 6) return `Spring ${year}`;
-  return `Summer ${year}`;
+  const start = month >= 10 || (month === 9 && day >= 20) ? year : year - 1;
+  return `${start}–${String(start + 1).slice(2)}`;
 }
 
-/** Every past event, newest quarter first. Shown when the section is open (/events). */
+/**
+ * Every past event, newest first, in one grid of small posters. Shown when the section is open (/events).
+ * A tile with the school year stands in the grid in front of that year's events, so the list stays one
+ * compact block instead of a separate block for each year.
+ */
 function PastEvents({ events }: { events: HomeEvent[] }) {
-  const quarters: { name: string; events: HomeEvent[] }[] = [];
+  const years: { name: string; events: HomeEvent[] }[] = [];
   for (const event of events) {
-    const name = quarterOf(event.date) || "No date listed";
-    const last = quarters[quarters.length - 1];
+    const name = schoolYearOf(event.date) || "No date";
+    const last = years[years.length - 1];
     if (last?.name === name) last.events.push(event);
-    else quarters.push({ name, events: [event] });
+    else years.push({ name, events: [event] });
   }
   return (
     <div className="ev-more">
-      {quarters.map((quarter) => (
-        <div className="ev-quarter" key={quarter.name}>
-          <h3 data-stagger>{quarter.name}</h3>
-          <ul className="ev-wall">
-            {quarter.events.map((event) => (
-              <li key={event.id ?? event.name} data-stagger>
-                <a href={event.link}>
-                  <span className="ev-wall-poster">
-                    <Poster event={event} />
-                  </span>
-                  <b>{event.name}</b>
-                  {event.date && <span>{shortDateOf(event.date)}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div className="ev-more-head" data-stagger>
+        <h3>Past events</h3>
+        <p>
+          {events.length} events, newest first. Each one opens on the TESC portal.
+        </p>
+      </div>
+      <ul className="ev-wall">
+        {years.map((year) => [
+          <li className="ev-year" key={year.name} data-stagger>
+            <b>{year.name}</b>
+            <span>{year.events.length === 1 ? "1 event" : `${year.events.length} events`}</span>
+          </li>,
+          ...year.events.map((event) => (
+            <li key={event.id ?? event.name} data-stagger>
+              <a href={event.link}>
+                <span className="ev-wall-poster">
+                  <Poster event={event} />
+                </span>
+                <b>{event.name}</b>
+                {event.date && <span>{wallDateOf(event.date)}</span>}
+              </a>
+            </li>
+          )),
+        ])}
+      </ul>
     </div>
   );
 }
@@ -149,7 +161,7 @@ function useRail(ready: boolean) {
 /**
  * The homepage's "Events" section, read live from the portal. One row of posters standing on the same line:
  * upcoming events first and large, then the newest past ones, smaller. Each poster opens the event on the portal.
- * "See all events" opens the section in place (/events) and lists every past event by quarter.
+ * "See all events" opens the section in place (/events) and lists every past event under the row.
  */
 export default function HomeEvents({ events, loading, failed = false }: { events: HomeEvent[]; loading: boolean; failed?: boolean }) {
   const { open, toggle } = useOpenSection();
@@ -202,19 +214,18 @@ export default function HomeEvents({ events, loading, failed = false }: { events
             What's happening at TESC
           </h2>
         </div>
-        <div className="ev-head-act">
-          <div className="ev-arrows" hidden={ends.start && ends.end}>
-            <button aria-label="Scroll the posters back" onClick={() => step(-1)} disabled={ends.start}>
-              <Icon name="arrow" />
-            </button>
-            <button aria-label="Scroll the posters forward" onClick={() => step(1)} disabled={ends.end}>
-              <Icon name="arrow" />
-            </button>
-          </div>
-          <OpenButton open={isOpen} onClick={() => toggle("events")} more="See all events" less="Show fewer events" controls="events-more" />
-        </div>
       </div>
 
+      {/* the two arrows sit on the left and right ends of the row they scroll; each one hides when there is nothing more that way */}
+      <div className="ev-wrap">
+        <div className="ev-arrows" hidden={ends.start && ends.end}>
+          <button aria-label="Scroll the posters back" onClick={() => step(-1)} disabled={ends.start}>
+            <Icon name="arrow" />
+          </button>
+          <button aria-label="Scroll the posters forward" onClick={() => step(1)} disabled={ends.end}>
+            <Icon name="arrow" />
+          </button>
+        </div>
       <div className="ev-rail" ref={rail} aria-busy={loading}>
         <ul className="ev-track">
           {loading
@@ -241,6 +252,7 @@ export default function HomeEvents({ events, loading, failed = false }: { events
               ))}
         </ul>
       </div>
+      </div>
       {!loading && events.length === 0 &&
         (failed ? (
           <p className="none">
@@ -250,10 +262,11 @@ export default function HomeEvents({ events, loading, failed = false }: { events
           <p className="none">No TESC events are listed right now.</p>
         ))}
 
+      <OpenButton open={isOpen} onClick={() => toggle("events")} more="See all events" less="Show fewer events" controls="events-more" />
       <Expand open={isOpen} id="events-more">
         <PastEvents events={past} />
       </Expand>
-      <CloseBar open={isOpen} section="events" watch=".sec-head .open-btn" label="Show fewer events" onClose={() => toggle("events")} />
+      <CloseBar open={isOpen} section="events" watch=".open-btn" label="Show fewer events" onClose={() => toggle("events")} />
     </section>
   );
 }

@@ -39,6 +39,11 @@ function shouldPlayIntro() {
 
 type Poster = { src: string; alt: string; href?: string };
 
+/* A poster card takes the shape of its poster (tall, square or wide), so the poster is not cut off.
+   Shapes beyond 9:16 tall or 16:9 wide are held at that limit. */
+const SHAPE_MIN = 9 / 16;
+const SHAPE_MAX = 16 / 9;
+
 /**
  * One of the two small poster cards on the hero photo. Every 9 seconds it flips over to the next
  * poster. A poster with a link opens that event's page on the portal when clicked.
@@ -50,6 +55,14 @@ function PosterCard({ posters, side, depth, active, delay }: { posters: Poster[]
   const listKey = posters.map((p) => p.src).join("|");
   const current = posters[index % Math.max(count, 1)];
   const next = posters[(index + 1) % Math.max(count, 1)];
+  // width divided by height of each poster that has downloaded, by address
+  const [shapes, setShapes] = useState<Record<string, number>>({});
+  const measure = (img: HTMLImageElement, src: string) => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const shape = img.naturalWidth / img.naturalHeight;
+    setShapes((all) => (all[src] === shape ? all : { ...all, [src]: shape }));
+  };
+  const shape = Math.min(SHAPE_MAX, Math.max(SHAPE_MIN, (current && shapes[current.src]) || 1));
 
   // a new list of posters (the live events arrived) starts again from the first one
   useEffect(() => setIndex(0), [listKey]);
@@ -78,15 +91,39 @@ function PosterCard({ posters, side, depth, active, delay }: { posters: Poster[]
 
   // download the next poster ahead of time, so the flip never lands on an empty card
   useEffect(() => {
-    if (active && next && next !== current) new Image().src = next.src;
+    if (!active || !next || next === current) return;
+    const img = new Image();
+    img.onload = () => measure(img, next.src); // its shape is known before the card flips to it
+    img.src = next.src;
+    return () => {
+      img.onload = null;
+    };
   }, [active, next, current]);
 
-  const image = current && <img key={current.src} className="is-on" src={current.src} alt={current.alt} decoding="async" />;
+  const image = current && (
+    <img
+      key={current.src}
+      className="is-on"
+      src={current.src}
+      alt={current.alt}
+      decoding="async"
+      ref={(img) => {
+        if (img?.complete) measure(img, current.src); // already downloaded: onLoad will not run again
+      }}
+      onLoad={(e) => measure(e.currentTarget, current.src)}
+    />
+  );
+  // --shape sets the card's proportions; --grow keeps its area the same whatever the shape
+  const style = { "--shape": shape, "--grow": Math.sqrt(shape) } as React.CSSProperties;
   return (
-    <figure className={`mposter mposter--${side}`} data-depth={depth} ref={cardRef}>
+    <figure className={`mposter mposter--${side}`} data-depth={depth} ref={cardRef} style={style}>
       {current?.href ? (
         <a href={current.href} title={`${current.alt}: view on the portal`}>
           {image}
+          <span className="mposter-go" aria-hidden="true">
+            <b>View event</b>
+            <Icon name="external" />
+          </span>
         </a>
       ) : (
         image

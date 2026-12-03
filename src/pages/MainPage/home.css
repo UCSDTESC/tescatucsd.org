@@ -27,8 +27,20 @@
   .mposter{position:absolute;margin:0;border-radius:16px;overflow:hidden;background:var(--paper);border:6px solid var(--paper);box-shadow:0 22px 44px -18px rgba(12,49,82,.5)}
   .mposter img{border-radius:10px}
   .mposter a{position:absolute;inset:0;border-radius:10px} /* a poster of a live event links to its portal page */
-  .mposter--a{left:-60px;bottom:48px;width:min(30%,204px);aspect-ratio:1;rotate:-7deg}
-  .mposter--b{right:-20px;top:-28px;width:min(25%,172px);aspect-ratio:1;rotate:6deg}
+  /* the card takes its poster's shape (--shape, set in Hero.tsx) and keeps the same area (--grow) */
+  .mposter--a{--w:min(30%,204px);left:-60px;bottom:48px;rotate:-7deg}
+  .mposter--b{--w:min(25%,172px);right:-20px;top:-28px;rotate:6deg}
+  .mposter--a,.mposter--b{width:calc(var(--w) * var(--grow,1));aspect-ratio:var(--shape,1);transition:border-color var(--dur-fast),scale var(--dur) var(--ease),box-shadow var(--dur)}
+  /* a card that is a link: a small arrow tab in its corner; pointing at the card turns it gold and spells out "View event" */
+  .mposter-go{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;height:30px;padding:0 8px;border-radius:var(--r-pill);background:var(--ink);color:var(--on-ink);font:700 12px/1 var(--body);white-space:nowrap;box-shadow:var(--shadow-2);transition:background var(--dur-fast),color var(--dur-fast)}
+  .mposter-go svg{width:14px;height:14px;flex:none;transition:transform var(--dur) var(--ease)}
+  .mposter-go b{max-width:0;overflow:hidden;opacity:0;transition:max-width var(--dur) var(--ease),opacity var(--dur-fast),padding var(--dur) var(--ease)}
+  .mposter:has(a:hover),.mposter:has(a:focus-visible){border-color:var(--gold);scale:1.05;box-shadow:var(--shadow-3)}
+  .mposter a:hover .mposter-go,.mposter a:focus-visible .mposter-go{background:var(--gold);color:var(--blue-deep)}
+  .mposter a:hover .mposter-go b,.mposter a:focus-visible .mposter-go b{max-width:80px;padding-right:6px;opacity:1}
+  .mposter a:hover .mposter-go svg{transform:translate(1px,-1px)}
+  .mposter:has(a:active){scale:.98}
+  .mposter a:focus-visible{outline-color:var(--gold);outline-offset:-5px} /* inside the card: the card cuts off anything outside it */
   /* intro: a fast cut montage that grows into the hero frame (first visit only) */
   .loader{position:fixed;inset:0;z-index:200;background:var(--blue-deep)}
   .intro-win{position:fixed;left:50%;top:50%;width:300px;height:375px;translate:-50% -50%;overflow:hidden;border-radius:var(--r-sm);background:var(--blue)}
@@ -129,14 +141,16 @@
   .events{--big:clamp(250px,22vw,340px);--small:clamp(170px,14vw,214px);padding:clamp(72px,7vw,104px) var(--pad) clamp(72px,7vw,112px)}
   .events .sec-head{padding-bottom:clamp(36px,4vw,56px)}
   .events .none{color:var(--mute)}
-  .ev-head-act{display:flex;align-items:center;gap:14px}
-  .ev-arrows{display:flex;gap:8px}
+  /* the two round arrows sit on the left and right ends of the poster row, level with the middle of the big posters */
+  .ev-wrap{position:relative}
   .ev-arrows[hidden]{display:none}
-  .ev-arrows button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--hair);color:var(--ink);transition:background .3s,color .3s,border-color .3s,opacity .3s}
+  .ev-arrows button{position:absolute;z-index:2;top:calc(12px + var(--big) * .625);translate:0 -50%;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink);color:var(--on-ink);box-shadow:var(--shadow-3)}
+  .ev-arrows button:first-child{left:calc(var(--pad) * -.5)}
+  .ev-arrows button:last-child{right:calc(var(--pad) * -.5)}
   .ev-arrows button:first-child svg{rotate:180deg}
-  .ev-arrows svg{width:18px;height:18px}
-  .ev-arrows button:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-  .ev-arrows button:disabled{opacity:.3;cursor:default}
+  .ev-arrows svg{width:22px;height:22px}
+  .ev-arrows button:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:var(--blue-deep)}
+  .ev-arrows button:disabled{opacity:0;pointer-events:none} /* nothing more that way */
   /* the row runs to the window's edges and fades out there */
   .ev-rail{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding:12px var(--pad) 8px;scroll-padding-inline:var(--pad);
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}
@@ -169,30 +183,46 @@
   .events .none a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
   /* every past event, shown when the section is open (/events) */
-  .ev-more{padding-top:clamp(72px,8vw,120px)}
-  .ev-quarter + .ev-quarter{margin-top:clamp(56px,6vw,88px)}
-  .ev-quarter h3{font-size:clamp(28px,2.6vw,40px);color:var(--ink);margin-bottom:clamp(24px,2.6vw,36px)}
-  .ev-wall{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,12vw,190px),1fr));align-items:start;gap:clamp(36px,3.4vw,48px) clamp(18px,2vw,28px)}
+  .ev-more{padding-top:clamp(48px,5vw,72px)}
+  .ev-more-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;padding-bottom:clamp(24px,2.6vw,36px);border-top:1px solid var(--line);padding-top:clamp(24px,2.6vw,36px)}
+  .ev-more-head h3{font-size:clamp(28px,2.6vw,40px);color:var(--ink)}
+  .ev-more-head p{color:var(--mute)}
+  /* one grid of small posters. A tile with the school year stands in front of that year's events */
+  .ev-wall{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(132px,10.5vw,164px),1fr));align-items:start;gap:clamp(28px,2.8vw,40px) clamp(16px,1.8vw,24px)}
+  .ev-year{aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:14px;border:1.5px solid var(--hair);border-radius:var(--r-sm);color:var(--ink)}
+  .ev-year b{font:700 clamp(24px,2.1vw,32px)/1 var(--display);letter-spacing:-.01em}
+  .ev-year span{font-size:14px;color:var(--mute)}
   .ev-wall a{display:flex;flex-direction:column;gap:6px}
   .ev-wall-poster{display:block;aspect-ratio:4/5;margin-bottom:10px;transition:translate .5s var(--ease)}
   .ev-wall-poster img,.ev-wall-poster .flyer{display:block;width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);background:var(--skel);box-shadow:0 18px 30px -18px rgba(12,49,82,.55)}
   .ev-wall a:hover .ev-wall-poster{translate:0 -6px}
-  .ev-wall b{font:700 16px/1.25 var(--display);color:var(--text)}
+  .ev-wall a b{font:700 15px/1.25 var(--display);color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .ev-wall a:hover b{text-decoration:underline;text-underline-offset:3px}
-  .ev-wall span:last-child{font-size:14px;color:var(--mute)}
+  .ev-wall a span:last-child{font-size:13.5px;color:var(--mute)}
 
   /* archive */
   .archive{margin-top:clamp(64px,7vw,104px);background:var(--dark);color:var(--white);padding:100px 0 40px;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
   .archive .sec-head{padding:0 var(--pad) 40px}
   /* corkboard: posters pinned with tape, free to drag around */
   .rail{position:relative;height:clamp(560px,48vw,700px);margin:0 var(--pad)}
-  .poster{position:absolute;left:var(--x);top:var(--y);width:var(--w,clamp(170px,15.5vw,236px));rotate:var(--r);margin:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  /* Archive.tsx moves each poster with `transform` (where it is, how far it has turned, how far it is lifted).
+     Until that script runs, the line below gives it its starting angle. --lift (0 flat on the wall, 1 in the
+     air) and --peel (0 tape flat, 1 tape standing up) are set by the script too. */
+  .poster{position:absolute;left:var(--x);top:var(--y);width:var(--w,clamp(170px,15.5vw,236px));transform:rotate(var(--r));margin:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
   .poster.is-dragging{cursor:grabbing}
-  .poster img{width:100%;height:auto;border-radius:var(--r-sm);box-shadow:0 18px 30px -14px rgba(0,0,0,.65);pointer-events:none;-webkit-user-drag:none}
-  /* the tape is a Blender render of masking tape (design/blender/tape.py): three strips, used in turn */
-  .poster::before{content:"";position:absolute;z-index:1;top:-19px;left:50%;width:112px;height:41px;translate:-50% 0;rotate:-4deg;background:url("/home/render/tape-1.webp") center/100% 100% no-repeat}
-  .poster:nth-child(even)::before{rotate:5deg;background-image:url("/home/render/tape-2.webp")}
-  .poster:nth-child(3n)::before{background-image:url("/home/render/tape-3.webp")}
+  /* the shadow moves away from the poster and softens as it lifts off the wall */
+  .poster img{width:100%;height:auto;border-radius:var(--r-sm);box-shadow:0 calc(18px + var(--lift,0) * 30px) calc(30px + var(--lift,0) * 36px) calc(-14px + var(--lift,0) * 6px) rgba(0,0,0,calc(.65 - var(--lift,0) * .2));pointer-events:none;-webkit-user-drag:none}
+  /* the tape is a Blender render of masking tape (design/blender/tape.py): three strips, used in turn. It is
+     drawn as two halves of the same picture: .tape-on lies on the poster, .tape-wall on the wall. Peeling
+     stands the wall half up toward you, hinged where the two halves meet, and it catches more light */
+  .tape{position:absolute;z-index:1;top:-19px;left:50%;width:112px;height:41px;translate:-50% 0;rotate:-4deg;pointer-events:none}
+  .tape i{position:absolute;left:0;width:100%;background:url("/home/render/tape-1.webp") 0 0/112px 41px no-repeat}
+  /* 2px taller than its half and tucked under .tape-on, so no hairline shows where the halves meet */
+  .tape .tape-wall{top:0;height:21px;transform-origin:50% 19px;transform:perspective(220px) rotateX(calc(var(--peel,0) * 68deg));filter:brightness(calc(1 + var(--peel,0) * .22))}
+  .tape .tape-on{top:19px;height:22px;background-position:0 -19px} /* (.tape .tape-on, so it outranks `.tape i` above) */
+  .poster:nth-child(even) .tape{rotate:5deg}
+  .poster:nth-child(even) .tape i{background-image:url("/home/render/tape-2.webp")}
+  .poster:nth-child(3n) .tape i{background-image:url("/home/render/tape-3.webp")}
   .poster time,.poster h3{display:none}
 
   /* orgs */
@@ -272,8 +302,9 @@
   .funds-body{grid-area:1/1;display:flex;flex-direction:column;gap:22px;transition:opacity .45s var(--ease),translate .45s var(--ease)}
   .funds-body[data-on="false"]{opacity:0;translate:0 10px;pointer-events:none}
   .funds-body .funds-act{margin-top:auto;padding-top:8px}
-  .funds .open-btn{color:var(--white)}
-  .funds .open-btn:hover{background:var(--white);color:var(--blue)}
+  .funds .open-row{margin-top:0} /* the section's own gap already spaces it */
+  .funds .open-btn{background:transparent;border-color:var(--white);color:var(--white)}
+  .funds .open-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--blue-deep)}
   /* on the blue band the floating close pill turns white so it stands out */
   .funds .close-bar-btn{background:var(--white);color:var(--blue)}
   .funds .close-bar-btn:hover{background:#E8F0F7}
@@ -344,7 +375,7 @@
   .ev-wall a:focus-visible .ev-wall-poster{translate:0 -6px}
   .org-name > a:active{scale:.97}
   .funds-photo:active:not([aria-checked="true"]){scale:.99}
-  .pager a:active,.org-missing a:hover{color:var(--gold)}
+  .org-missing a:hover{color:var(--gold)}
   .org-missing a:hover{color:var(--ink-deep);text-decoration-color:var(--gold);text-decoration-thickness:2px}
   .fund-text summary{transition:color var(--dur-fast)}
   .fund-text summary:hover{color:var(--gold)}
@@ -363,8 +394,10 @@
     .hero{grid-template-columns:1fr;padding-top:100px}
     .hero-copy{gap:28px;padding-bottom:0}
     .montage{height:62svh;min-height:420px}
-    .mposter--a{left:-8px;bottom:24px;width:120px}
-    .mposter--b{right:-6px;top:-18px;width:100px}
+    .mposter--a{--w:120px;left:-8px;bottom:24px}
+    .mposter--b{--w:100px;right:-6px;top:-18px}
+    .mposter-go{right:5px;bottom:5px;height:24px;padding:0 5px}
+    .mposter-go b{display:none} /* the cards are too small here for the words */
     .org-stack img{width:40px;height:40px;margin-left:-10px}
     .board{flex-direction:column;align-items:stretch;padding-top:150px;margin-top:110px}
     .fan{left:0;right:0;width:auto;top:-110px;bottom:auto;height:270px}
@@ -388,7 +421,7 @@
     .org-stack{display:none}
     .montage{flex:1;height:auto;min-height:340px}
     .mposter--a{display:none}
-    .mposter--b{right:24px;top:-34px;width:112px;rotate:-6deg}
+    .mposter--b{--w:112px;right:24px;top:-34px;rotate:-6deg}
 
     .mission{padding:56px 24px 0;gap:0}
     .statement{font-size:30px;line-height:1.25}
@@ -398,32 +431,36 @@
 
     main > section[id]{scroll-margin-top:76px}
     .events{--big:72vw;--small:52vw;padding:72px 24px 72px}
-    .ev-head-act{width:100%}
+    .open-row::before,.open-row::after{display:none}
     .ev-arrows{display:none}
     .open-btn{width:100%}
     .ev-rail{scroll-snap-type:x mandatory;scroll-padding-inline:24px}
     .ev-card{scroll-snap-align:start}
     .is-next .ev-name{font-size:22px}
     .ev-cta{padding:15px 20px}
-    .ev-wall{grid-template-columns:1fr 1fr;gap:32px 16px}
+    /* phones: three small posters across, and the school year becomes a slim line across the grid */
+    .ev-wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}
+    .ev-wall a b{font-size:13.5px}
+    .ev-wall a span:last-child{font-size:12.5px}
+    .ev-wall-poster{margin-bottom:6px}
+    .ev-year{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;padding:14px 0 0;border-width:1.5px 0 0;border-radius:0}
+    .ev-year b{font-size:22px}
 
     .archive{min-height:0;padding:64px 0}
     .archive .sec-head{padding:0 24px 28px}
     /* phones swipe through the posters instead of dragging them */
     .rail{display:flex;height:auto;margin:0;gap:16px;padding:14px 24px 8px;scroll-padding:0 24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
     .rail::-webkit-scrollbar{display:none}
-    .poster{position:relative;left:auto;top:auto;width:auto;rotate:0deg;flex:none;display:flex;flex-direction:column;gap:10px;scroll-snap-align:start;cursor:auto;touch-action:auto}
+    .poster{position:relative;left:auto;top:auto;width:auto;transform:none;flex:none;display:flex;flex-direction:column;gap:10px;scroll-snap-align:start;cursor:auto;touch-action:auto}
     .poster img{height:338px;width:auto;border-radius:var(--r-sm);rotate:-1.2deg}
     .poster:nth-child(even) img{rotate:1.2deg}
-    .poster::before{left:50%;z-index:2}
+    .tape{z-index:2}
     .poster time{display:block;order:3;font-size:13px;color:rgba(255,255,255,.6)}
     .poster h3{display:block;font-size:20px}
-    .pager{display:flex;justify-content:space-between;align-items:center;padding:0 24px;margin-top:10px}
+    .pager{display:flex;justify-content:center;align-items:center;padding:14px 24px 0}
     .dots{display:flex;gap:6px}
     .dots i{width:8px;height:8px;border-radius:var(--r-sm);background:rgba(255,255,255,.3);transition:width .3s var(--ease),background .3s}
     .dots i.on{width:22px;background:var(--white)}
-    .pager a{display:inline-flex;align-items:center;gap:6px;padding:14px 0;font:700 15px/1 var(--body)}
-    .pager svg{width:16px;height:16px}
 
     .orgs{padding:72px 0;gap:20px}
     .orgs .sec-head{padding:0 24px;gap:18px}
