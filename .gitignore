@@ -74,4 +74,3 @@ dist-ssr
 .playwright-mcp/
 
 # Blender render output (the WebP copies the site uses are in public/home/render)
-/design/blender/out
