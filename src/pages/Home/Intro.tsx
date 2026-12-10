@@ -11,11 +11,12 @@ const CUTS = [1, 2, 3, 4, 5].map((n) => `/home/intro/cut-${n}.webp`);
  */
 export default function Intro({ screenRef, lastPicture }: { screenRef: RefObject<HTMLDivElement>; lastPicture: string }) {
   return (
-    <div ref={screenRef} aria-hidden="true" className="fixed inset-0 z-[200] bg-navy-deep">
-      <div data-intro-window className="fixed left-1/2 top-1/2 h-[375px] w-[300px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm bg-navy">
+    <div ref={screenRef} aria-hidden="true" className="fixed inset-0 z-[200]">
+      <div data-intro-backdrop className="absolute inset-0 bg-navy-deep" />
+      <div data-intro-window className="fixed left-0 top-0 overflow-hidden bg-navy">
         {[...CUTS, lastPicture].map((src, i) => (
           // every picture is hidden until the hook cuts to it
-          <img key={src} src={src} alt="" className={`absolute inset-0 h-full w-full object-cover ${i === 0 ? "" : "invisible"}`} />
+          <img key={src} src={src} alt="" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${i === 0 ? "" : "invisible"}`} />
         ))}
       </div>
       <span data-intro-mark className="fixed bottom-8 left-5 font-display text-[28px] font-bold leading-none tracking-[.2em] text-white sm:left-8 lg:left-14">TESC</span>

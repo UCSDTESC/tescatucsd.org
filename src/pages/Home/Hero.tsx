@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import EventPoster from "../../components/events/EventPoster";
 import { BUTTON, CONTAINER, TEXT_LINK } from "../../components/ui";
-import { PHOTOS, PHOTOS_SMALL } from "../../data/content";
+import { PHOTOS, PHOTOS_SMALL } from "../../data/home";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useSlideshow } from "../../hooks/useSlideshow";
 import type { SiteEvent } from "../../utils/events";
@@ -45,7 +45,7 @@ function PosterCard({ event, spot }: { event: SiteEvent; spot: string }) {
       href={event.link}
       className={`group absolute z-10 block w-[30%] max-w-[190px] rounded-md border-[4px] border-paper bg-paper transition-[rotate,scale] duration-300 ease-out-soft hover:z-20 hover:rotate-0 hover:scale-[1.04] focus-visible:rotate-0 active:scale-100 motion-reduce:transition-none sm:border-[6px] ${spot}`}
     >
-      <EventPoster event={event} />
+      <EventPoster event={event} fetchPriority="low" />
       <span className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1.5 text-[11px] font-bold leading-none text-navy sm:pt-2 sm:text-[13px]">
         <span className="truncate">{event.upcoming ? "Next event" : "View event"}</span>
         <Icon name="arrow" className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 sm:size-4" />

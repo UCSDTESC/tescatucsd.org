@@ -1,4 +1,4 @@
-import type { Org } from "../data/content";
+import type { OrgTileData } from "../data/orgLogos";
 import { fallbackTo } from "../utils/images";
 
 // The face of a tile. It reacts when its parent is pointed at or pressed, so the parent (a link or a button)
@@ -10,13 +10,13 @@ const FACE =
   "dark:[filter:url(#soft-white)] dark:group-hover:[filter:none]";
 
 /** The tile's color: a filled picture brings its own, a white logo needs navy behind it, every other logo sits on a light plate. */
-function backgroundFor(org: Org) {
+function backgroundFor(org: OrgTileData) {
   if (org.look.bg) return "";
   return org.darkLogo ? "bg-navy" : "bg-plate group-hover:bg-soft dark:group-hover:bg-white";
 }
 
 /** How much empty room to leave around the logo inside its tile. */
-function paddingFor(org: Org) {
+function paddingFor(org: OrgTileData) {
   // a filled picture goes to the tile's edge: the tile has the picture's own background color
   if (org.look.bg && org.look.bleed) return "p-0";
   // a round logo already has empty corners
@@ -29,7 +29,7 @@ function paddingFor(org: Org) {
  * file that has empty space around the logo. A logo marked `cover` and `pos` there was cut to its left part
  * on the old site; here the whole logo is shown, so it is not enlarged.
  */
-function zoomFor(org: Org) {
+function zoomFor(org: OrgTileData) {
   const { cover, pos, zoom } = org.look;
   return cover && pos ? 1 : (zoom ?? 1);
 }
@@ -41,7 +41,7 @@ function zoomFor(org: Org) {
  * `decorative` leaves the alt text empty, for a place where the name is written next to the logo.
  * `className` adds classes to the tile, for example a darker border while it is the picked one.
  */
-export default function OrgLogo({ org, decorative = false, className = "" }: { org: Org; decorative?: boolean; className?: string }) {
+export default function OrgLogo({ org, decorative = false, className = "" }: { org: OrgTileData; decorative?: boolean; className?: string }) {
   return (
     <span
       className={`${FACE} ${backgroundFor(org)} ${paddingFor(org)} ${className}`}

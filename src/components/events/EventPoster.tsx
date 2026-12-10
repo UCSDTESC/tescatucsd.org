@@ -12,11 +12,13 @@ import EventFlyer from "./EventFlyer";
 export default function EventPoster({
   event,
   eager = false,
+  fetchPriority,
   nameBeside = false,
   className = "",
 }: {
   event: Event | SiteEvent;
   eager?: boolean;
+  fetchPriority?: "high" | "low" | "auto";
   nameBeside?: boolean;
   className?: string;
 }) {
@@ -32,6 +34,7 @@ export default function EventPoster({
       alt={`${event.name} poster`}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
+      {...(fetchPriority ? { fetchpriority: fetchPriority } : {})}
       onError={() => setBroken(true)}
       className={`block aspect-[4/5] w-full rounded-sm bg-skel object-cover ${className}`}
     />

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { BAND, HOME_HEADING } from "../../components/ui";
-import { BOARD_FAN } from "../../data/content";
+import { BOARD_FAN } from "../../data/home";
 import { fallbackTo, smallMemberPhoto } from "../../utils/images";
 
 /**
@@ -30,6 +30,8 @@ export default function BoardFan() {
               src={smallMemberPhoto(member.image)}
               onError={fallbackTo(member.image)}
               alt=""
+              width={480}
+              height={600}
               loading="lazy"
               decoding="async"
               style={{ objectPosition: member.position }}

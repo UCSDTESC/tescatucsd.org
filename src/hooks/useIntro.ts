@@ -59,30 +59,74 @@ export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject
       setPlaying(false);
     }
 
+    // Position the intro window directly over the hero photo box once, then use GPU-composited
+    // transform + clip-path for every cut and for the final expansion (zero layout reflow, zero CLS).
+    const box = target.getBoundingClientRect();
+    const hasBox = box.width > 0 && box.height > 0;
+    const boxW = hasBox ? box.width : 300;
+    const boxH = hasBox ? box.height : 375;
+    const boxCx = hasBox ? box.left + boxW / 2 : window.innerWidth / 2;
+    const boxCy = hasBox ? box.top + boxH / 2 : window.innerHeight / 2;
+
+    if (hasBox) {
+      win.style.left = `${box.left}px`;
+      win.style.top = `${box.top}px`;
+      win.style.width = `${boxW}px`;
+      win.style.height = `${boxH}px`;
+      win.style.transformOrigin = "center center";
+    }
+
+    /** Computes the transform and clip-path that make the hero-sized window look like a centered cut of `w x h`. */
+    function cutFrame(w: number, h: number, deg: number) {
+      const s = Math.max(w / boxW, h / boxH);
+      const dx = window.innerWidth / 2 - boxCx;
+      const dy = window.innerHeight / 2 - boxCy;
+      const ix = Math.max(0, (boxW - w / s) / 2);
+      const iy = Math.max(0, (boxH - h / s) / 2);
+      return {
+        transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${deg}deg) scale(${s})`,
+        clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${4 / s}px)`,
+      };
+    }
+
+    // Apply the starting small-window frame immediately before first paint so the cover never flashes full-size.
+    const initialFit = Math.min(1, window.innerWidth / 440);
+    let lastFrame = cutFrame(SHAPES[0][0] * initialFit, SHAPES[0][1] * initialFit, 0);
+    if (hasBox) {
+      win.style.transform = lastFrame.transform;
+      win.style.clipPath = lastFrame.clipPath;
+    }
+
     /** Shows picture number `k` and gives the window that cut's shape, slightly off-center and tilted. */
     function cutTo(k: number) {
       const last = k === pictures.length - 1;
       const fit = Math.min(1, window.innerWidth / 440); // on a phone the window shrinks to stay inside the screen
       const [width, height] = last ? SHAPES[0] : SHAPES[k % SHAPES.length];
+      const deg = last ? 0 : (k % 2 ? 1 : -1) * (1.5 + (k % 3));
       pictures.forEach((picture, i) => (picture.style.visibility = i === k ? "visible" : "hidden"));
-      win!.style.width = `${width * fit}px`;
-      win!.style.height = `${height * fit}px`;
-      win!.style.rotate = last ? "0deg" : `${(k % 2 ? 1 : -1) * (1.5 + (k % 3))}deg`;
+      if (hasBox) {
+        lastFrame = cutFrame(width * fit, height * fit, deg);
+        win!.style.transform = lastFrame.transform;
+        win!.style.clipPath = lastFrame.clipPath;
+      }
     }
 
     /** The window grows until it covers the hero photo exactly (the same picture), then everything fades away. */
     function grow() {
-      const box = target!.getBoundingClientRect();
       const ease = "cubic-bezier(.87,0,.13,1)";
       const grown = win!.animate(
-        { left: `${box.left + box.width / 2}px`, top: `${box.top + box.height / 2}px`, width: `${box.width}px`, height: `${box.height}px` },
+        [
+          { transform: lastFrame.transform, clipPath: lastFrame.clipPath },
+          { transform: "translate3d(0px, 0px, 0) rotate(0deg) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" },
+        ],
         { duration: 1100, easing: ease, fill: "forwards" },
       );
-      const cleared = cover!.animate({ backgroundColor: "rgba(12,49,82,0)" }, { duration: 700, delay: 450, easing: "ease-in-out", fill: "forwards" });
+      const backdrop = cover!.querySelector("[data-intro-backdrop]");
+      if (backdrop) running.push(backdrop.animate({ opacity: 0 }, { duration: 700, delay: 450, easing: "ease-in-out", fill: "forwards" }));
       // the small "TESC" in the corner leaves first, so it never sits on top of the page's own text
       const mark = cover!.querySelector("[data-intro-mark]");
       if (mark) running.push(mark.animate({ opacity: 0 }, { duration: 300, fill: "forwards" }));
-      running.push(grown, cleared);
+      running.push(grown);
       grown.finished
         .then(() => {
           const faded = cover!.animate({ opacity: 0 }, { duration: 300, easing: "ease-out", fill: "forwards" });

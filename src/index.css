@@ -5,6 +5,53 @@
  */
 @import "tailwindcss";
 
+/* Self-hosted fonts (public/fonts/): no external render-blocking request to Google Fonts. */
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/lato-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "PT Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/pt-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "PT Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/pt-sans-700.woff2") format("woff2");
+}
+/* Metric-matched fallbacks so text does not jump while the font files finish downloading. */
+@font-face {
+  font-family: "Lato Fallback";
+  src: local("Arial");
+  size-adjust: 99.71%;
+  ascent-override: 98.99%;
+  descent-override: 21.36%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "PT Sans Fallback";
+  src: local("Arial");
+  size-adjust: 93.02%;
+  ascent-override: 109.44%;
+  descent-override: 29.67%;
+  line-gap-override: 0%;
+}
+
 /* `dark:` classes apply in dark mode, which is data-theme="dark" on <html> (set in index.html, changed by src/utils/theme.ts) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -38,8 +85,8 @@
   --color-paper: #ffffff; /* the white frame around a photo or poster */
 
   /* ---- type ---- */
-  --font-display: "PT Sans", system-ui, sans-serif; /* headings */
-  --font-body: "Lato", system-ui, sans-serif; /* everything else */
+  --font-display: "PT Sans", "PT Sans Fallback", system-ui, sans-serif; /* headings */
+  --font-body: "Lato", "Lato Fallback", system-ui, sans-serif; /* everything else */
 
   /* ---- corners: photos and posters sm, cards md or lg, buttons and chips pill ---- */
   --radius-*: initial;

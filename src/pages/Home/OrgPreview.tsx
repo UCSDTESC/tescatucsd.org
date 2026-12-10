@@ -1,16 +1,14 @@
 import { Link } from "react-router-dom";
 import OrgLogo from "../../components/OrgLogo";
 import { CONTAINER, SECTION_SPACE } from "../../components/ui";
-import { ORGS } from "../../data/content";
+import { HOME_ORGS } from "../../data/home";
 import { orgPath } from "../../utils/orgs";
 import SectionHeader from "./SectionHeader";
 
 /**
- * How many logos the homepage shows (the first ones of the list, which starts with the featured organizations).
- * With the "See all" tile they make 16 tiles: two full rows of eight, or four full rows of four on phones.
+ * The homepage shows 15 logos (HOME_ORGS, featured first) plus the "See all" tile, making 16 tiles:
+ * two full rows of eight, or four full rows of four on phones.
  */
-const LOGOS_SHOWN = 15;
-
 const TILE = "h-20 sm:h-24 lg:h-[104px]";
 
 /**
@@ -24,7 +22,7 @@ export default function OrgPreview() {
         {/* no button beside this heading: the last tile of the grid is the link to the whole list */}
         <SectionHeader id="orgs-heading" title="Member Organizations" />
         <ul className="grid grid-cols-4 gap-2.5 sm:gap-3 lg:grid-cols-8">
-          {ORGS.slice(0, LOGOS_SHOWN).map((org) => (
+          {HOME_ORGS.map((org) => (
             <li key={org.acronym} className={TILE}>
               <Link to={orgPath(org.acronym)} className="group block size-full rounded-md" aria-label={`${org.acronym}, ${org.name}`} title={org.name}>
                 <OrgLogo org={org} />

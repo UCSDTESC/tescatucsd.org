@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { PHOTOS, PHOTOS_SMALL } from "../../data/content";
+import { PHOTOS, PHOTOS_SMALL } from "../../data/home";
 import { useIntro } from "../../hooks/useIntro";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useSplitEvents } from "../../hooks/useSplitEvents";

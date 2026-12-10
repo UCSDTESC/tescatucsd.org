@@ -58,8 +58,11 @@ export default function MemberCard({ row, index = 0, large = false }: { row: str
             src={smallMemberPhoto(image)}
             onError={fallbackTo(image)}
             alt=""
-            loading="lazy"
+            width={480}
+            height={600}
+            loading={large ? "eager" : "lazy"}
             decoding="async"
+            {...(large && index < 2 ? { fetchpriority: "high" } : {})}
             // which part of the photo to keep comes from the member's row in the data file
             style={{ objectPosition: position || "center", objectFit: fit === "contain" ? "contain" : "cover" }}
           />

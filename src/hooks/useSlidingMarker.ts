@@ -52,8 +52,23 @@ export function useSlidingMarker(list: RefObject<HTMLElement | null>, marker: Re
     place(placedBefore.current);
     placedBefore.current = line.dataset.on === "1";
     window.addEventListener("resize", placeWithoutSliding);
-    // the web fonts change the items' widths when they arrive
-    document.fonts?.ready.then(placeWithoutSliding).catch(() => {});
-    return () => window.removeEventListener("resize", placeWithoutSliding);
+
+    // The web fonts change the items' widths when they arrive, so the marker is placed again then.
+    // Once the fonts are loaded there is nothing to wait for. Waiting anyway would stop every slide: a promise
+    // that is already finished calls back before the browser draws, and placing "without sliding" at that
+    // moment cancels the slide that has just started.
+    let current = true; // false once this effect has been cleaned up
+    if (document.fonts && document.fonts.status !== "loaded") {
+      document.fonts.ready
+        .then(() => {
+          if (current) placeWithoutSliding();
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      current = false;
+      window.removeEventListener("resize", placeWithoutSliding);
+    };
   }, [list, marker, selector, watch]);
 }

@@ -10,8 +10,8 @@
     />
     <!-- the color of the browser's own bars on phones: white, like the site's nav bar (theme.ts changes it in dark mode) -->
     <meta name="theme-color" content="#ffffff" />
-    <!-- light or dark mode, decided before anything is drawn so the wrong colors never flash: the visitor's
-         saved choice (src/utils/theme.ts), or else their device's setting -->
+    <!-- light or dark mode before first paint, plus page-specific preload/preconnect hints so inner pages
+         never download the homepage hero photo or open an unused connection -->
     <script>
       (function () {
         var theme = null;
@@ -20,6 +20,24 @@
         } catch (e) {}
         if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = theme;
+
+        var path = location.pathname;
+        var head = document.head;
+        if (path === "/" || path === "/index.html") {
+          var hero = document.createElement("link");
+          hero.rel = "preload";
+          hero.as = "image";
+          hero.fetchPriority = "high";
+          hero.href = matchMedia("(max-width: 640px)").matches ? "/home/montage/photo-slideshow_5-800.webp" : "/home/montage/photo-slideshow_5.webp";
+          head.appendChild(hero);
+        }
+        if (path === "/" || path === "/index.html" || path === "/events") {
+          var sb = document.createElement("link");
+          sb.rel = "preconnect";
+          sb.href = "https://mxbwjmjpevvyejnugisy.supabase.co";
+          sb.crossOrigin = "";
+          head.appendChild(sb);
+        }
       })();
     </script>
     <link rel="manifest" href="/site.webmanifest" />
@@ -37,14 +55,9 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- the first hero photo starts downloading with the page, before the script that shows it has loaded
-         (the same file as PHOTOS[0] in src/data/content.ts) -->
-    <link rel="preload" as="image" href="/home/montage/photo-slideshow_5-800.webp" media="(max-width: 640px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/home/montage/photo-slideshow_5.webp" media="(min-width: 641px)" fetchpriority="high" />
-    <!-- Fonts for the site (PT Sans for headings, Lato for text) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=PT+Sans:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet" />
+    <!-- Preload the two primary self-hosted fonts (Lato body + PT Sans bold headings) so they download with CSS/JS -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/lato-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/pt-sans-700.woff2" crossorigin />
   </head>
   <body>
     <!-- Dark mode's filter for logo pictures (the class dark:[filter:url(#soft-white)]). It only softens the brightest

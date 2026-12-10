@@ -9,6 +9,7 @@ window.matchMedia = function matchMedia(query: string) {
 };
 window.scrollTo = function scrollTo() {};
 Element.prototype.scrollIntoView = function scrollIntoView() {};
+Element.prototype.scrollTo = function scrollTo() {};
 // IntersectionObserver ("has this scrolled into view?"): in tests nothing ever scrolls, so it never answers
 vi.stubGlobal(
   "IntersectionObserver",

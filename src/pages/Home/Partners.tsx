@@ -1,5 +1,5 @@
 import { BAND, BUTTON, CONTAINER, SECTION_SPACE } from "../../components/ui";
-import { PARTNERS } from "../../data/content";
+import { PARTNERS } from "../../data/home";
 import { CONTACT_EMAIL } from "../../data/links";
 import { fallbackTo } from "../../utils/images";
 import SectionHeader from "./SectionHeader";
@@ -9,8 +9,8 @@ import SectionHeader from "./SectionHeader";
 const CELL =
   "group relative -ml-px -mt-px flex h-[112px] items-center justify-center border border-line px-[13%] py-7 sm:h-[150px] xl:h-[176px] " +
   "transition-[background-color] duration-200 hover:bg-soft active:bg-soft " +
-  "after:absolute after:right-0 after:top-0 after:size-0 after:bg-turquoise after:[clip-path:polygon(0_0,100%_0,100%_100%)] " +
-  "after:transition-[width,height] after:duration-200 hover:after:size-6 focus-visible:after:size-6 motion-reduce:after:transition-none";
+  "after:absolute after:right-0 after:top-0 after:size-6 after:origin-top-right after:scale-0 after:bg-turquoise after:[clip-path:polygon(0_0,100%_0,100%_100%)] " +
+  "after:transition-transform after:duration-200 hover:after:scale-100 focus-visible:after:scale-100 motion-reduce:after:transition-none";
 
 /**
  * The logos of TESC's partner companies on one ruled sheet, on a white band. Each cell links to the

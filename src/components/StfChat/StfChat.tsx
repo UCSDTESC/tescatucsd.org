@@ -65,6 +65,8 @@ export default function StfChat() {
   const [messages, setMessages] = useSessionStorageState<Message[]>(STORAGE_KEY, [WELCOME]);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
+  // goes up by one each time a new chat is started, so an answer to the chat before it can be told apart
+  const chatNumber = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -86,7 +88,10 @@ export default function StfChat() {
     setMessages(history);
     setDraft("");
     setWaiting(true);
+    const askedIn = chatNumber.current;
     const answer = await askServer(history);
+    // "New chat" was pressed while the server was answering: this answer belongs to the chat that was cleared
+    if (askedIn !== chatNumber.current) return;
     setMessages((previous) => [...previous, answer]);
     setWaiting(false);
     inputRef.current?.focus();
@@ -110,8 +115,10 @@ export default function StfChat() {
   }
 
   function startNewChat() {
+    chatNumber.current += 1;
     setMessages([WELCOME]);
     setDraft("");
+    setWaiting(false);
   }
 
   return (

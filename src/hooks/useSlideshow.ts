@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "../utils/motion";
  * It is written for a fast first paint: only the first photo is part of the page at the start. Each
  * later photo is downloaded in the background, halfway through the current photo's turn and only once
  * the page has finished loading and the browser has a free moment. A photo is shown only after it has
- * fully downloaded, so the visitor never sees an empty box.
+ * fully downloaded, so the visitor never sees an empty box. A photo that fails to download is skipped.
  *
  * The slideshow does not run when the device is set to "reduce motion", and it pauses while the tab is hidden.
  *
@@ -21,7 +21,7 @@ export function useSlideshow(photos: string[], every: number) {
   useEffect(() => {
     if (photos.length < 2 || prefersReducedMotion()) return;
 
-    const next = (index + 1) % photos.length;
+    let next = (index + 1) % photos.length; // the photo to show after the current one
     const image = new Image();
     let downloaded = false; // the next photo is ready to be shown
     let due = false; // the current photo has had its full turn
@@ -38,6 +38,12 @@ export function useSlideshow(photos: string[], every: number) {
       image.onload = function markDownloaded() {
         downloaded = true;
         showWhenReady();
+      };
+      // A photo that fails to download would stop the slideshow for good, so the one after it is tried
+      // instead. It stops trying when the list comes back round to the photo on show.
+      image.onerror = function skipBroken() {
+        next = (next + 1) % photos.length;
+        if (next !== index) image.src = photos[next];
       };
       image.src = photos[next];
     }
@@ -84,6 +90,7 @@ export function useSlideshow(photos: string[], every: number) {
       document.removeEventListener("visibilitychange", handleVisibility);
       stopTimers();
       image.onload = null;
+      image.onerror = null;
     };
   }, [index, photos, every]);
 

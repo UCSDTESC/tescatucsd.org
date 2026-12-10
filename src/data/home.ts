@@ -1,0 +1,56 @@
+// Lists used only by the homepage, kept separate from src/data/content.ts so the homepage does not
+// download the Organizations page's department lists or all 2025 club write-ups.
+import { MEMBER_PLACEHOLDER } from "../utils/images";
+import { committeeLeadsData, pvpData } from "./members";
+import { allCouncilMembers } from "./organizations";
+import { featuredRank, fileBase, HOME_ASSETS, toOrgTile } from "./orgLogos";
+import { partners } from "./partners";
+
+/* ---------- homepage photos ---------- */
+
+// The first one is preloaded in index.html (both sizes): if the first name changes, change that
+// preload in index.html too. To add a photo, also make its 800px copy:
+//   magick NAME.webp -resize 800x -quality 72 NAME-800.webp
+
+const PHOTO_NAMES = ["photo-slideshow_5", "photo-slideshow_1", "photo-events-page-image", "photo-slideshow_7"];
+/** The hero photos, 1400px wide. */
+export const PHOTOS = PHOTO_NAMES.map((name) => `${HOME_ASSETS}/montage/${name}.webp`);
+/** The same photos 800px wide, for phones (less than half the download). */
+export const PHOTOS_SMALL = PHOTO_NAMES.map((name) => `${HOME_ASSETS}/montage/${name}-800.webp`);
+
+/* ---------- homepage member organization sample ---------- */
+
+/** First 15 organizations (featured first) for the homepage grid. */
+export const HOME_ORGS = [...allCouncilMembers]
+  .sort((a, b) => featuredRank(a.OrgAcronym) - featuredRank(b.OrgAcronym))
+  .slice(0, 15)
+  .map(toOrgTile);
+
+/* ---------- partners ---------- */
+
+// Dark mode flips a partner's logo from dark-on-light to light-on-dark, because most logos have
+// black or dark letters. The logos listed here are bright already and have white letters inside a colored
+// shape, so they are left as they are. A new partner's logo is flipped unless its name is added here.
+const BRIGHT_LOGOS = new Set(["F5", "Veeva Systems", "Epic", "Salesforce"]);
+
+export const PARTNERS = partners.map((s) => ({
+  name: s.alt,
+  keepInDark: BRIGHT_LOGOS.has(s.alt),
+  website: s.website,
+  // Keep vector SVGs as SVGs (smaller and sharper at every screen size); raster PNGs use their WebP copy.
+  logo: s.logo.endsWith(".svg") ? s.logo : `${HOME_ASSETS}/sponsors/sp-${fileBase(s.logo)}.webp`,
+  originalLogo: s.logo,
+}));
+
+/* ---------- the fan of board portraits on the homepage (src/pages/Home/BoardFan.tsx) ---------- */
+
+// The tilt of each portrait in the fan, in degrees, left to right. The number of angles is the number of portraits.
+const FAN_ANGLES = [-14, -11, -8, -5, -2, 2, 5, 8, 11, 14];
+
+/** The first ten board members who have a photo (presidents and vice presidents, then committee leads), with their tilt. */
+export const BOARD_FAN = [...pvpData, ...committeeLeadsData]
+  // someone can hold two roles and be in both lists: keep their first row only
+  .filter((row, i, rows) => rows.findIndex((other) => other[0] === row[0]) === i)
+  .filter((row) => Boolean(row[3]) && !row[3].includes(MEMBER_PLACEHOLDER))
+  .slice(0, FAN_ANGLES.length)
+  .map((row, i) => ({ name: row[0], image: row[3], position: row[6] || "center", angle: FAN_ANGLES[i] }));
