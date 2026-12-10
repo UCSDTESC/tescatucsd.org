@@ -1,6 +1,6 @@
 # Contributing to tescatucsd.org
 
-These rules come from the team's review of the redesign (PR 109). `npm run check` checks most of them automatically. Run it before every commit.
+How the site is put together, and what to check before you open a pull request.
 
 ```bash
 npm run check      # type check + lint + tests + build, in that order
@@ -9,40 +9,46 @@ npm run lint       # only ESLint (rules in eslint.config.js)
 npm test           # only the tests (files named *.test.ts or *.test.tsx in src/)
 ```
 
-## Design rules
+Run `npm run check` before every commit. It catches most of what is on this page. The table at the end says which parts.
 
-1. **Colors.** Navy, white and off-white, and light turquoise as the only third color. No yellow or gold.
-2. **Animation.** At most one animation per screenful. It may start when its section scrolls into view, as long as it is the only one on that screen. An animation that answers a click or a drag is fine.
-3. **Shadows.** No shadows under content (logos, posters, cards, photos). Only something that floats above the page (the phone menu, the chat panel) may have one.
-4. **Headings describe the content.** "Member Organizations", not "Find a club to join".
-5. **Companies are "partners".** Never "sponsors", "backing" or "backed by" in text a visitor reads. This is a campus HR gift policy requirement.
-6. **Policy pages keep the complete text.** The Student Travel Fund page is linked to directly by the IDEA Center and by TESC. Do not summarize or shorten its policy, timelines or requirements.
-7. **Clickable things look clickable** without hovering: a button shape, a label, or a visible instruction.
-8. **Member organizations are shown as logos only**, with the name as the image's `alt` text.
-9. **Speed is part of the design.** Check a change on a throttled "Fast 4G" connection and for smooth scrolling before asking for review.
-10. **No large empty areas.** Check each page at 1440x900 before asking for review: no half-empty rows, and no big blank block above the footer.
+## Where code goes
 
-## Code rules
+- **A page** is a folder in `src/pages/`. `src/App.tsx` loads each one with `React.lazy`, so a visitor downloads only the page they open. A new page needs its folder, a `lazy` line and a `<Route>` in `src/App.tsx`, and a link in `src/data/links.ts`.
+- **Anything two pages share** goes in `src/components/`.
+- **Text, lists and links** go in `src/data/` as `.ts` files with no JSX. Pages import from there, so changing what the site says does not mean editing a component.
+- **Effects** go in `src/hooks/`, one hook per file, named for what it does (`useEscapeToClose`). Component files do not call `useEffect` or `useLayoutEffect`.
+- **Styles** are Tailwind classes on the element they style. `src/index.css` is the only CSS file. It holds the colors, fonts and corner sizes (the `@theme` block), their dark-mode values and the keyframes.
+- **`style={...}`** is for a value that is only known while the page runs, such as a position that comes from data. A file that needs it is listed in `MAY_USE_STYLE` in `eslint.config.js`.
 
-1. **Separate pages.** Each page is a folder in `src/pages/` and is loaded with `React.lazy` in `src/App.tsx`, so a visitor only downloads the page they open.
-2. **Tailwind for styling.** Classes go in the component, where they are used. Design tokens (colors, corner sizes, fonts) are in the `@theme` block of `src/index.css`, which is the only CSS file. Besides tokens it may hold keyframes and the dark-mode colors.
-3. **No fixed-value inline styles.** `style={...}` is only for a value computed while the page runs (for example a position that comes from data). Such a file must be listed in `MAY_USE_STYLE` in `eslint.config.js`.
-4. **Effects live in named hooks.** No `useEffect` or `useLayoutEffect` inside a component file. Put each one in a custom hook in `src/hooks/` whose name says what it does, for example `useEscapeToClose`.
-5. **Data lives in `src/data/`** as `.ts` files with no JSX. Pages import from there.
-6. **One way to define functions.** Every named function, component and hook is a `function` declaration:
+Named functions, components and hooks are `function` declarations. Arrow functions are for inline callbacks.
 
-   ```tsx
-   export default function BoardList() { ... }   // a component
-   function groupsFor(filter: string) { ... }    // a helper
-   export function useEscapeToClose() { ... }    // a hook
-   ```
+```tsx
+export default function BoardList() { ... }   // a component
+function groupsFor(filter: string) { ... }    // a helper
+export function useEscapeToClose() { ... }    // a hook
+members.map((member) => member.name)          // an inline callback
+```
 
-   Arrow functions are only for inline callbacks: `members.map((member) => member.name)`.
+## How the site looks
+
+- The colors are navy, white, off-white and light turquoise. There is no yellow or gold.
+- One animation plays on a screen at a time. It can start when its section scrolls into view. Motion that answers a click or a drag does not count.
+- Content sits flat on the page: logos, posters, cards and photos have no shadow. A shadow is for something that floats above the page, such as the phone menu or the chat panel.
+- A visitor can tell what is clickable without hovering: it has a button shape, a label or a visible instruction.
+- Member organizations appear as logos, with the name as the image's `alt` text.
+- Pages have no large empty areas. At 1440x900, no row is half empty and there is no blank block above the footer.
+- The site stays fast. Try a change on a throttled "Fast 4G" connection and scroll the page before you open a pull request.
+
+## How the site reads
+
+- A heading names what is under it: "Member Organizations", not "Find a club to join".
+- Companies that support TESC are "partners". The words "sponsors", "backing" and "backed by" do not appear in text a visitor reads, because of the campus gift policy.
+- The Student Travel Fund page carries its complete policy, timelines and requirements. The IDEA Center and TESC link straight to it, so it is never summarized or shortened.
 
 ## What the checks cover
 
-| Rule | Checked by |
+| Checked by | What |
 | --- | --- |
-| Function style, effects in hooks, no `style` attribute, no extra CSS imports | `npm run lint` |
-| No yellow, "partners" wording, data in `src/data/`, one CSS file, lazy pages, Student Travel Fund text complete | `npm test` (`src/tests/`) |
-| Animation count, shadows, headings, speed | Review by a person |
+| `npm run lint` | Function declarations, effects in hooks, the `style` attribute, extra CSS imports |
+| `npm test` (`src/tests/`) | No yellow, "partners" wording, data in `src/data/`, one CSS file, lazy pages, complete Student Travel Fund text |
+| A person | Animation count, shadows, headings, empty areas, speed |

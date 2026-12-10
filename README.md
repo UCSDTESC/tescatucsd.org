@@ -36,6 +36,6 @@ Events come from the TESC portal's database. For them to load, put `VITE_SUPABAS
 - Student Project Fund: `src/data/projectFund.ts`. The two funds' short summaries on the homepage: `src/data/funds.ts`.
 - Nav bar and footer links: `src/data/links.ts`.
 
-## Rules
+## Contributing
 
-Design and code rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+How the site is put together, and what to check before a pull request: [CONTRIBUTING.md](CONTRIBUTING.md).

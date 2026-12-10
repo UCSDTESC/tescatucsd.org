@@ -1,6 +1,6 @@
 // The complete text of the Student Travel Fund policy, shown on the Funding page.
 // The IDEA Center and TESC link straight to that page, so this text must stay complete:
-// do not summarize, shorten or merge it (CONTRIBUTING.md, design rule 6).
+// do not summarize, shorten or merge it (see CONTRIBUTING.md).
 
 import type { RichText } from "./richText";
 
