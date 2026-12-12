@@ -1,6 +1,6 @@
 import { Suspense, type MouseEvent } from "react";
 import { Outlet } from "react-router-dom";
-import ScrollToTop from "./ScrollToTop";
+import { useScrollToTopOnNavigate } from "../hooks/useScrollToTopOnNavigate";
 import SiteFooter from "./SiteFooter";
 import SiteNav from "./SiteNav";
 
@@ -9,6 +9,8 @@ import SiteNav from "./SiteNav";
  * App.tsx uses it as the layout route, and <Outlet /> is where the current page is drawn.
  */
 export default function Page() {
+  useScrollToTopOnNavigate();
+
   /** "Skip to content" moves the keyboard past the nav bar, straight to the page. */
   function skipToContent(event: MouseEvent) {
     event.preventDefault();
@@ -37,7 +39,6 @@ export default function Page() {
         </Suspense>
       </main>
       <SiteFooter />
-      <ScrollToTop />
     </div>
   );
 }

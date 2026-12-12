@@ -29,7 +29,7 @@ function LoadingCards() {
 /**
  * The homepage's events: the next two, each as a wide card that opens the event on the TESC portal.
  * The first one is drawn larger.
- * `events` is the list from orderEvents(): upcoming first (soonest first), then past (newest first).
+ * `events` is ordered upcoming first (soonest first), then past (newest first).
  * So when fewer than two events are still to come, the most recent past ones take the free places,
  * and the section is never half empty.
  */
@@ -53,7 +53,7 @@ export default function UpcomingEvents({ events, loading, failed }: { events: Si
     return (
       <ul className={WIDE_EVENT_LIST}>
         {shown.map((event, i) => (
-          <li key={event.id ?? event.link}>
+          <li key={event.id}>
             <WideEventCard event={event} lead={i === 0} />
           </li>
         ))}

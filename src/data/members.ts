@@ -1,265 +1,266 @@
-// Member row: [name, role, major, image, linkedIn?, email?, imagePosition?, imageFit?]
-// imagePosition: "top" | "center" | "bottom" | "0% 20%" etc → [object-position:…]
-// imageFit: "cover" (default) | "contain"
-export const pvpData: string[][] = [
-  [
-    "Hieu Nguyen",
-    "Co-President",
-    "Data Science, Applied Mathematics",
-    "/member-pictures/Hieu-Nguyen.jpg",
-    "",
-    "hieu.nguyen@tescatucsd.org",
-  ],
-  [
-    "Nicole Fong",
-    "Co-President",
-    "Artificial Intelligence",
-    "/member-pictures/Nicole-Fong.jpg",
-    "",
-    "nicolef@tescatucsd.org",
-  ],
-  [
-    "Aksh Malik",
-    "VP Internal",
-    "Computer Science",
-    "/member-pictures/Aksh-Malik.jpg",
-    "",
-    "akshm@tescatucsd.org",
-  ],
-  [
-    "Eric Aguilar",
-    "VP Events",
-    "Structural Engineering",
-    "/member-pictures/Eric-Aguilar.jpg",
-    "",
-    "e4aguilar@tescatucsd.org",
-  ],
-  [
-    "Timothy Bang",
-    "VP Finance",
-    "Economics",
-    "/member-pictures/Timothy-Bang.jpg",
-    "",
-    "timothyb@tescatucsd.org",
-  ],
+// TESC board members, grouped into leadership (presidents and vice presidents) and committees.
+// Photos live in public/member-pictures/ (with small WebP copies in public/member-pictures/small/).
+
+export type BoardMember = {
+  name: string;
+  role: string;
+  major?: string;
+  image: string;
+  linkedIn?: string;
+  email?: string;
+  /** CSS object-position value, e.g. "top", "center 5%". Defaults to "center". */
+  imagePosition?: string;
+  imageFit?: "cover" | "contain";
+};
+
+export type BoardCommittee = {
+  name: string;
+  lead?: BoardMember;
+  members: BoardMember[];
+};
+
+/** Presidents and vice presidents, shown on larger cards at the top of the Board page. */
+export const LEADERSHIP: BoardMember[] = [
+  {
+    name: "Hieu Nguyen",
+    role: "Co-President",
+    major: "Data Science, Applied Mathematics",
+    image: "/member-pictures/Hieu-Nguyen.jpg",
+    email: "hieu.nguyen@tescatucsd.org",
+  },
+  {
+    name: "Nicole Fong",
+    role: "Co-President",
+    major: "Artificial Intelligence",
+    image: "/member-pictures/Nicole-Fong.jpg",
+    email: "nicolef@tescatucsd.org",
+  },
+  {
+    name: "Aksh Malik",
+    role: "VP Internal",
+    major: "Computer Science",
+    image: "/member-pictures/Aksh-Malik.jpg",
+    email: "akshm@tescatucsd.org",
+  },
+  {
+    name: "Eric Aguilar",
+    role: "VP Events",
+    major: "Structural Engineering",
+    image: "/member-pictures/Eric-Aguilar.jpg",
+    email: "e4aguilar@tescatucsd.org",
+  },
+  {
+    name: "Timothy Bang",
+    role: "VP Finance",
+    major: "Economics",
+    image: "/member-pictures/Timothy-Bang.jpg",
+    email: "timothyb@tescatucsd.org",
+  },
 ];
 
-export const committeeLeadsData: string[][] = [
-  [
-    "Julia Nguyen",
-    "Finance Lead",
-    "Business Economics",
-    "/member-pictures/Julia-Nguyen.jpg",
-    "",
-    "julia@tesc.ucsd.edu",
-  ],
-  [
-    "Kevin Nava",
-    "Council Lead",
-    "Mechanical Engineering",
-    "/member-pictures/Kevin-Nava.jpg",
-    "",
-    "kevinnava@tesc.ucsd.edu",
-    "center 5%",
-  ],
-  [
-    "Hieu Nguyen",
-    "Tech Lead",
-    "Mathematics-Computer Science",
-    "/member-pictures/Hieu-Nguyen.jpg",
-    "",
-    "hieu.nguyen@tesc.ucsd.edu",
-  ],
-  [
-    "Jonathan Ty",
-    "Design Lead",
-    "Computer Science",
-    "/member-pictures/Jonathan-Ty.png",
-    "",
-    "ty@tesc.ucsd.edu",
-  ],
-  [
-    "Elizabeth Dam",
-    "Social Lead",
-    "Electrical Engineering",
-    "/member-pictures/Elizabeth-Dam.jpg",
-    "",
-    "elizabeth@tesc.ucsd.edu",
-  ],
-  [
-    "Jade",
-    "Prodev Lead",
-    "Bioengineering",
-    "/member-pictures/Profile_avatar_placeholder_large.png",
-    "",
-    "",
-  ],
-  [
-    "Alexis Gonzalez",
-    "Sponsorship Lead",
-    "Structural Engineering",
-    "/member-pictures/Alexis-Gonzalez.jpg",
-    "",
-    "alg045@ucsd.edu",
-  ],
-];
-
-export const social: string[][] = [
-  [
-    "Varsha Vijayanand",
-    "Social",
-    "Aerospace Engineering",
-    "/member-pictures/Profile_avatar_placeholder_large.png",
-    "",
-    "vvijayanand@ucsd.edu",
-  ],
-];
-export const tech: string[][] = [
-  ["Jasper Huang", "Tech", "", "/member-pictures/Jasper-Huang.jpg", "", "jasper@tesc.ucsd.edu"],
-  [
-    "Ferrari Guan",
-    "Tech",
-    "Computer Engineering",
-    "/member-pictures/Ferrari-Guan.jpg",
-    "",
-    "ferrari@tesc.ucsd.edu",
-  ],
-  [
-    "Thanh Trinh",
-    "Tech",
-    "Computer Engineering",
-    "/member-pictures/Thanh-Trinh.jpg",
-    "https://www.linkedin.com/in/thanh-trinh-329373245/",
-    "thanh@tesc.ucsd.edu",
-  ],
-  [
-    "Alexander Radulescu",
-    "Tech",
-    "Computer Science",
-    "/member-pictures/Alexander-Radulescu.jpg",
-    "https://www.linkedin.com/in/alexander-radulescu-28b517262/",
-    "alradulescu@ucsd.edu",
-  ],
-];
-export const design: string[][] = [
-  [
-    "Anna Pham",
-    "Design",
-    "Chemical Engineering",
-    "/member-pictures/Anna-Pham.jpeg",
-    "",
-    "anna@tesc.ucsd.edu",
-  ],
-  [
-    "Jenna Vo",
-    "Design",
-    "Aerospace Engineering",
-    "/member-pictures/Jenna-Vo.jpeg",
-    "",
-    "jenna@tesc.ucsd.edu",
-  ],
-];
-export const marketing: string[][] = [
-  [
-    "Shruti Senthilram",
-    "Marketing",
-    "Computer Science",
-    "/member-pictures/Shruti-Senthilram.jpg",
-    "",
-    "shruti@tesc.ucsd.edu",
-  ],
-  [
-    "Lasheana Dilian Husni",
-    "Marketing",
-    "Chemical Engineering",
-    "/member-pictures/Lasheana_Dilian_Husni.webp",
-    "",
-    "ldhusni@ucsd.edu",
-  ],
-  [
-    "Selin Buyuksonmez",
-    "Marketing",
-    "Structural Engineering",
-    "/member-pictures/Selin_Buyuksonmez.webp",
-    "",
-    "sbuyuksonmez@ucsd.edu",
-  ],
-];
-export const council: string[][] = [
-  [
-    "Ashton Simbol",
-    "Council",
-    "Computer Science",
-    "/member-pictures/Ashton-Simbol.jpg",
-    "",
-    "ashton@tesc.ucsd.edu",
-  ],
-  [
-    "Kevin Yang",
-    "Council",
-    "Computer Science",
-    "/member-pictures/Kevin-Yang.jpg",
-    "",
-    "kevin@tesc.ucsd.edu",
-  ],
-  [
-    "Nabhya Gupta",
-    "Council",
-    "Computer Engineering",
-    "/member-pictures/Nabhya-Gupta.jpg",
-    "",
-    "nabhya@tesc.ucsd.edu",
-  ],
-  [
-    "Alexander Radulescu",
-    "Council",
-    "Computer Science",
-    "/member-pictures/Alexander-Radulescu.jpg",
-    "https://www.linkedin.com/in/alexander-radulescu-28b517262/",
-    "alradulescu@ucsd.edu",
-  ],
-];
-export const sponsorship: string[][] = [
-  // [
-  //   "Rachel Mao",
-  //   "Sponsorship",
-  //   "Structural Engineering",
-  //   "/member-pictures/Rachel-Mao.jpg",
-  //   "",
-  //   "rachel@tesc.ucsd.edu"
-  // ],
-  // [
-  //   "Kavya Shah",
-  //   "Sponsorship",
-  //   "Mathematics-Computer Science",
-  //   "/member-pictures/Kavya-Shah.jpg",
-  //   "",
-  //   "kavya@tesc.ucsd.edu"
-  // ]
-];
-export const prodev: string[][] = [
-  [
-    "Jade",
-    "Prodev Lead",
-    "Bioengineering",
-    "/member-pictures/Profile_avatar_placeholder_large.png",
-    "",
-    "",
-  ],
-  [
-    "Kai Velasco",
-    "ProDev",
-    "Structural Engineering",
-    "/member-pictures/Kai-Velasco.jpg",
-    "",
-    "kai@tesc.ucsd.edu",
-  ],
-  [
-    "Jonathan",
-    "ProDev",
-    "",
-    "/member-pictures/Profile_avatar_placeholder_large.png",
-    "",
-    "jonathan@tesc.ucsd.edu",
-  ],
+/**
+ * Committees in the order shown on the Board page. From 1024px up the teams wrap like words in a line
+ * (seven cards to a row), so this order packs large and small teams without leaving mostly empty rows.
+ */
+export const COMMITTEES: BoardCommittee[] = [
+  {
+    name: "Tech",
+    lead: {
+      name: "Hieu Nguyen",
+      role: "Tech Lead",
+      major: "Mathematics-Computer Science",
+      image: "/member-pictures/Hieu-Nguyen.jpg",
+      email: "hieu.nguyen@tesc.ucsd.edu",
+    },
+    members: [
+      {
+        name: "Jasper Huang",
+        role: "Tech",
+        image: "/member-pictures/Jasper-Huang.jpg",
+        email: "jasper@tesc.ucsd.edu",
+      },
+      {
+        name: "Ferrari Guan",
+        role: "Tech",
+        major: "Computer Engineering",
+        image: "/member-pictures/Ferrari-Guan.jpg",
+        email: "ferrari@tesc.ucsd.edu",
+      },
+      {
+        name: "Thanh Trinh",
+        role: "Tech",
+        major: "Computer Engineering",
+        image: "/member-pictures/Thanh-Trinh.jpg",
+        linkedIn: "https://www.linkedin.com/in/thanh-trinh-329373245/",
+        email: "thanh@tesc.ucsd.edu",
+      },
+      {
+        name: "Alexander Radulescu",
+        role: "Tech",
+        major: "Computer Science",
+        image: "/member-pictures/Alexander-Radulescu.jpg",
+        linkedIn: "https://www.linkedin.com/in/alexander-radulescu-28b517262/",
+        email: "alradulescu@ucsd.edu",
+      },
+    ],
+  },
+  {
+    name: "Social",
+    lead: {
+      name: "Elizabeth Dam",
+      role: "Social Lead",
+      major: "Electrical Engineering",
+      image: "/member-pictures/Elizabeth-Dam.jpg",
+      email: "elizabeth@tesc.ucsd.edu",
+    },
+    members: [
+      {
+        name: "Varsha Vijayanand",
+        role: "Social",
+        major: "Aerospace Engineering",
+        image: "/member-pictures/Profile_avatar_placeholder_large.png",
+        email: "vvijayanand@ucsd.edu",
+      },
+    ],
+  },
+  {
+    name: "Council",
+    lead: {
+      name: "Kevin Nava",
+      role: "Council Lead",
+      major: "Mechanical Engineering",
+      image: "/member-pictures/Kevin-Nava.jpg",
+      email: "kevinnava@tesc.ucsd.edu",
+      imagePosition: "center 5%",
+    },
+    members: [
+      {
+        name: "Ashton Simbol",
+        role: "Council",
+        major: "Computer Science",
+        image: "/member-pictures/Ashton-Simbol.jpg",
+        email: "ashton@tesc.ucsd.edu",
+      },
+      {
+        name: "Kevin Yang",
+        role: "Council",
+        major: "Computer Science",
+        image: "/member-pictures/Kevin-Yang.jpg",
+        email: "kevin@tesc.ucsd.edu",
+      },
+      {
+        name: "Nabhya Gupta",
+        role: "Council",
+        major: "Computer Engineering",
+        image: "/member-pictures/Nabhya-Gupta.jpg",
+        email: "nabhya@tesc.ucsd.edu",
+      },
+      {
+        name: "Alexander Radulescu",
+        role: "Council",
+        major: "Computer Science",
+        image: "/member-pictures/Alexander-Radulescu.jpg",
+        linkedIn: "https://www.linkedin.com/in/alexander-radulescu-28b517262/",
+        email: "alradulescu@ucsd.edu",
+      },
+    ],
+  },
+  {
+    name: "Finance",
+    lead: {
+      name: "Julia Nguyen",
+      role: "Finance Lead",
+      major: "Business Economics",
+      image: "/member-pictures/Julia-Nguyen.jpg",
+      email: "julia@tesc.ucsd.edu",
+    },
+    members: [],
+  },
+  {
+    name: "Sponsorship",
+    lead: {
+      name: "Alexis Gonzalez",
+      role: "Sponsorship Lead",
+      major: "Structural Engineering",
+      image: "/member-pictures/Alexis-Gonzalez.jpg",
+      email: "alg045@ucsd.edu",
+    },
+    members: [],
+  },
+  {
+    name: "Design",
+    lead: {
+      name: "Jonathan Ty",
+      role: "Design Lead",
+      major: "Computer Science",
+      image: "/member-pictures/Jonathan-Ty.png",
+      email: "ty@tesc.ucsd.edu",
+    },
+    members: [
+      {
+        name: "Anna Pham",
+        role: "Design",
+        major: "Chemical Engineering",
+        image: "/member-pictures/Anna-Pham.jpeg",
+        email: "anna@tesc.ucsd.edu",
+      },
+      {
+        name: "Jenna Vo",
+        role: "Design",
+        major: "Aerospace Engineering",
+        image: "/member-pictures/Jenna-Vo.jpeg",
+        email: "jenna@tesc.ucsd.edu",
+      },
+    ],
+  },
+  {
+    name: "ProDev",
+    lead: {
+      name: "Jade",
+      role: "Prodev Lead",
+      major: "Bioengineering",
+      image: "/member-pictures/Profile_avatar_placeholder_large.png",
+    },
+    members: [
+      {
+        name: "Kai Velasco",
+        role: "ProDev",
+        major: "Structural Engineering",
+        image: "/member-pictures/Kai-Velasco.jpg",
+        email: "kai@tesc.ucsd.edu",
+      },
+      {
+        name: "Jonathan",
+        role: "ProDev",
+        image: "/member-pictures/Profile_avatar_placeholder_large.png",
+        email: "jonathan@tesc.ucsd.edu",
+      },
+    ],
+  },
+  {
+    name: "Marketing",
+    members: [
+      {
+        name: "Shruti Senthilram",
+        role: "Marketing",
+        major: "Computer Science",
+        image: "/member-pictures/Shruti-Senthilram.jpg",
+        email: "shruti@tesc.ucsd.edu",
+      },
+      {
+        name: "Lasheana Dilian Husni",
+        role: "Marketing",
+        major: "Chemical Engineering",
+        image: "/member-pictures/Lasheana_Dilian_Husni.webp",
+        email: "ldhusni@ucsd.edu",
+      },
+      {
+        name: "Selin Buyuksonmez",
+        role: "Marketing",
+        major: "Structural Engineering",
+        image: "/member-pictures/Selin_Buyuksonmez.webp",
+        email: "sbuyuksonmez@ucsd.edu",
+      },
+    ],
+  },
 ];

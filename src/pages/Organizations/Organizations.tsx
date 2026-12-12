@@ -4,10 +4,12 @@ import Chips from "../../components/Chips";
 import Icon from "../../components/Icon";
 import PageHeader from "../../components/PageHeader";
 import { CONTAINER } from "../../components/ui";
-import { ORGS, ORG_CATEGORIES, countInCategory, type Org } from "../../data/content";
+import { ORGS, ORG_CATEGORIES, countInCategory, type Org, type OrgCategory } from "../../data/content";
 import { useFadeOnChange } from "../../hooks/useFadeOnChange";
 import { ORG_PARAM } from "../../utils/orgs";
 import OrgGrid from "./OrgGrid";
+
+type CategoryFilter = "All" | OrgCategory;
 
 /** The department chips with the number of organizations in each. The list of organizations never changes, so this is worked out once. */
 const DEPARTMENTS = ORG_CATEGORIES.map((name) => ({ value: name, label: name, count: name === "All" ? ORGS.length : countInCategory(name) }));
@@ -26,7 +28,7 @@ function countLine(count: number, query: string) {
  * (/council-members?org=IEEE), so a link can open one: the homepage's logos do.
  */
 export default function Organizations() {
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState<CategoryFilter>("All");
   const [resultsOnly, setResultsOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();
@@ -46,8 +48,11 @@ export default function Organizations() {
 
   /** Opens an organization's panel. Picking the open one again closes it. */
   function handlePick(org: Org) {
-    // `replace` changes the address without adding a step to the Back button for every logo pressed
-    setParams(org === picked ? {} : { [ORG_PARAM]: org.acronym }, { replace: true });
+    // Keep any unrelated query params intact, and use `replace` so picking logos does not pile up Back history.
+    const next = new URLSearchParams(params);
+    if (org === picked) next.delete(ORG_PARAM);
+    else next.set(ORG_PARAM, org.acronym);
+    setParams(next, { replace: true });
   }
 
   return (

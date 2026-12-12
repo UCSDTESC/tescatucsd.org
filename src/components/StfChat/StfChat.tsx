@@ -1,10 +1,12 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { STF_CHAT_MAX_CHARS, STF_CHAT_SUGGESTIONS } from "../../data/stfChat";
 import { TRAVEL_FUND_EMAIL } from "../../data/travelFund";
 import { useAutoGrowTextarea } from "../../hooks/useAutoGrowTextarea";
-import { useFocusWhenOpen } from "../../hooks/useFocusWhenOpen";
+import { useEscapeToClose } from "../../hooks/useEscapeToClose";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import { useScrollToNewest } from "../../hooks/useScrollToNewest";
 import { useSessionStorageState } from "../../hooks/useSessionStorageState";
+import Icon from "../Icon";
 import { askServer, CHAT_URL, emailLink, WELCOME, type Message } from "./chatServer";
 import Linkified from "./Linkified";
 
@@ -35,15 +37,6 @@ function ChatIcon() {
   );
 }
 
-/** The cross on the two Close buttons. */
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6Z" />
-    </svg>
-  );
-}
-
 /** The paper plane on the Send button. */
 function SendIcon() {
   return (
@@ -51,6 +44,14 @@ function SendIcon() {
       <path fill="currentColor" d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9Z" />
     </svg>
   );
+}
+
+/** Finds the user question that directly preceded assistant message `index`, for the pre-filled email button. */
+function questionBefore(messages: Message[], index: number) {
+  for (let i = index - 1; i >= 0; i -= 1) {
+    if (messages[i].role === "user") return messages[i].content;
+  }
+  return "";
 }
 
 /**
@@ -67,17 +68,20 @@ export default function StfChat() {
   const [waiting, setWaiting] = useState(false);
   // goes up by one each time a new chat is started, so an answer to the chat before it can be told apart
   const chatNumber = useRef(0);
+  const inFlight = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
 
+  const closeChat = useCallback(() => setOpen(false), []);
+
+  useEscapeToClose(open, closeChat);
   useScrollToNewest(listRef, messages.length, waiting, open);
-  useFocusWhenOpen(inputRef, open);
+  useFocusOnOpen(open, inputRef, toggleButtonRef);
   useAutoGrowTextarea(inputRef, draft, MAX_INPUT_HEIGHT);
 
   if (!CHAT_URL) return null;
 
-  // the email button writes the visitor's last question into the email for them
-  const lastQuestion = [...messages].reverse().find((message) => message.role === "user")?.content || "";
   const onlyWelcome = messages.length === 1;
   const tooLong = draft.length > STF_CHAT_MAX_CHARS;
 
@@ -89,7 +93,10 @@ export default function StfChat() {
     setDraft("");
     setWaiting(true);
     const askedIn = chatNumber.current;
-    const answer = await askServer(history);
+    const controller = new AbortController();
+    inFlight.current = controller;
+    const answer = await askServer(history, controller.signal);
+    if (inFlight.current === controller) inFlight.current = null;
     // "New chat" was pressed while the server was answering: this answer belongs to the chat that was cleared
     if (askedIn !== chatNumber.current) return;
     setMessages((previous) => [...previous, answer]);
@@ -110,19 +117,17 @@ export default function StfChat() {
     }
   }
 
-  function handleEscape(event: KeyboardEvent) {
-    if (event.key === "Escape") setOpen(false);
-  }
-
   function startNewChat() {
     chatNumber.current += 1;
+    inFlight.current?.abort();
+    inFlight.current = null;
     setMessages([WELCOME]);
     setDraft("");
     setWaiting(false);
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[1000] font-body text-text min-[521px]:bottom-5 min-[521px]:right-5" onKeyDown={handleEscape}>
+    <div className="fixed bottom-4 right-4 z-[1000] font-body text-text min-[521px]:bottom-5 min-[521px]:right-5">
       {open && (
         <section className={PANEL} role="dialog" aria-label="Student Travel Fund chat assistant">
           <header className="flex items-center justify-between gap-2 bg-navy py-3.5 pl-[18px] pr-3 text-white">
@@ -136,8 +141,8 @@ export default function StfChat() {
                   New chat
                 </button>
               )}
-              <button type="button" className={`${HEADER_BUTTON} grid size-9 place-items-center`} aria-label="Close chat" onClick={() => setOpen(false)}>
-                <CloseIcon />
+              <button type="button" className={`${HEADER_BUTTON} grid size-9 place-items-center`} aria-label="Close chat" onClick={closeChat}>
+                <Icon name="close" className="size-5" />
               </button>
             </div>
           </header>
@@ -158,7 +163,7 @@ export default function StfChat() {
                   {message.needsHuman && (
                     <a
                       className="rounded-pill border-[1.5px] border-ink px-3 py-[7px] text-[13px] font-bold text-ink transition-colors duration-150 hover:bg-ink hover:text-on-ink active:scale-[.97]"
-                      href={emailLink(lastQuestion)}
+                      href={emailLink(questionBefore(messages, index))}
                     >
                       Email {TRAVEL_FUND_EMAIL}
                     </a>
@@ -233,6 +238,7 @@ export default function StfChat() {
       )}
 
       <button
+        ref={toggleButtonRef}
         type="button"
         className={`ml-auto h-14 items-center gap-2 rounded-pill bg-ink text-[16px] font-bold text-on-ink shadow-float transition-[background-color,translate,scale] duration-150 hover:-translate-y-0.5 hover:bg-ink-deep active:translate-y-0 active:scale-[.97] ${
           open ? "hidden w-14 justify-center min-[521px]:flex" : "flex pl-4 pr-5"
@@ -241,7 +247,7 @@ export default function StfChat() {
         aria-expanded={open}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
       >
-        {open ? <CloseIcon /> : <ChatIcon />}
+        {open ? <Icon name="close" className="size-5" /> : <ChatIcon />}
         {!open && <span>Questions?</span>}
       </button>
     </div>

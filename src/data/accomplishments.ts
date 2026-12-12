@@ -2,7 +2,7 @@
 // A member organization's results open under its logo on the Member Organizations page
 // (src/pages/Organizations/). TESC's own results are on the homepage, under the mission statement.
 // The teams' own write-ups, cut down to:
-//   org       the organization's acronym, spelled as `OrgAcronym` in organizations.ts. It ties the results
+//   org       the organization's acronym, spelled as `acronym` in organizations.ts. It ties the results
 //             to the organization's logo (a test fails if no organization has that acronym)
 //   team      only when the results are one team's and not the whole organization's: that team's name
 //             ("IEEE Supercomputing"). The organization's own name is already shown next to its logo

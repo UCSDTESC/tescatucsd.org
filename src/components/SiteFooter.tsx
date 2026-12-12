@@ -32,7 +32,7 @@ function BrandIcon({ path }: { path: string }) {
 
 /** One link of a footer column: a page of this site, or another website. */
 function FootLink({ link }: { link: SiteLink }) {
-  if (link.href) {
+  if ("href" in link) {
     return (
       <a href={link.href} className={FOOT_LINK}>
         {link.label}
@@ -40,7 +40,7 @@ function FootLink({ link }: { link: SiteLink }) {
     );
   }
   return (
-    <Link to={link.to ?? "/"} className={FOOT_LINK}>
+    <Link to={link.to} className={FOOT_LINK}>
       {link.label}
     </Link>
   );

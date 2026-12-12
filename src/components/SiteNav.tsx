@@ -34,7 +34,7 @@ const SHEET_ROW =
 
 /** One row of the phone menu: a page of this site (marked when it is the open page) or another website. */
 function SheetLink({ link, size, onNavigate }: { link: SiteLink; size: string; onNavigate: () => void }) {
-  if (link.href) {
+  if ("href" in link) {
     return (
       <a href={link.href} className={`${SHEET_ROW} ${size}`}>
         {link.label}
@@ -43,7 +43,7 @@ function SheetLink({ link, size, onNavigate }: { link: SiteLink; size: string; o
     );
   }
   return (
-    <NavLink to={link.to ?? "/"} onClick={onNavigate} className={`group ${SHEET_ROW} ${size}`}>
+    <NavLink to={link.to} onClick={onNavigate} className={`group ${SHEET_ROW} ${size}`}>
       {link.label}
       {/* shown only on the link of the page that is open (NavLink sets aria-current="page" on it) */}
       <span className="hidden rounded-pill bg-turquoise-soft px-3 py-1.5 font-body text-[13px] leading-none text-ink group-aria-[current=page]:block">
@@ -101,7 +101,7 @@ export default function SiteNav() {
             <ul ref={barLinks} className="relative flex gap-[clamp(20px,2.6vw,44px)] whitespace-nowrap font-body text-[17px] font-bold leading-none">
               {MAIN_LINKS.map((link) => (
                 <li key={link.label}>
-                  <NavLink to={link.to ?? "/"} className={BAR_LINK}>
+                  <NavLink to={link.to} className={BAR_LINK}>
                     {link.label}
                   </NavLink>
                 </li>

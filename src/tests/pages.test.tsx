@@ -62,10 +62,12 @@ describe("the Member Organizations page", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "IEEE" })).toBeNull();
   });
 
-  it("opens the organization named in the address", async () => {
-    await open("/council-members?org=Triton+Racing", "Member Organizations");
+  it("opens the organization named in the address and preserves unrelated query params when closed", async () => {
+    await open("/council-members?utm_source=flyer&org=Triton+Racing", "Member Organizations");
     expect(screen.getByRole("heading", { level: 2, name: "Triton Racing" })).toBeTruthy();
     expect(document.body.textContent).toContain("Race car No. 2 is happening");
+    fireEvent.click(screen.getByRole("button", { name: "Close Triton Racing" }));
+    expect(window.location.search).toBe("?utm_source=flyer");
   });
 });
 

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useSlidingMarker } from "../hooks/useSlidingMarker";
 
-export type ChipOption = { value: string; label: string; count?: number };
+export type ChipOption<T extends string = string> = { value: T; label: string; count?: number };
 
 // The dark pill behind the picked chip. It slides to the newly picked chip.
 const PILL =
@@ -14,7 +14,17 @@ const PILL =
  * wrap onto more lines inside the track, so the page never scrolls sideways.
  * `label` names the group for screen readers; `value` is the picked option; `onChange` gets the new one.
  */
-export default function Chips({ label, options, value, onChange }: { label: string; options: ChipOption[]; value: string; onChange: (value: string) => void }) {
+export default function Chips<T extends string = string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: ChipOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
   useSlidingMarker(track, pill, '[aria-pressed="true"]', value);

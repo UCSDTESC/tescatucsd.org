@@ -1,6 +1,5 @@
 import RichText from "../../components/RichText";
 import TextLink from "../../components/TextLink";
-import { BUTTON } from "../../components/ui";
 import {
   PROJECT_FUND_CONTACT,
   PROJECT_FUND_EXPENSES,
@@ -9,6 +8,7 @@ import {
   PROJECT_FUND_STEPS,
   PROJECT_FUND_SUMMARY,
 } from "../../data/projectFund";
+import ApplyButton from "./ApplyButton";
 import FundPart from "./FundPart";
 import FundSection from "./FundSection";
 import { BULLET_LIST, NOTE_BOX, NUMBER_LIST, PARAGRAPH, SUMMARY } from "./fundingStyles";
@@ -20,9 +20,7 @@ function Rail() {
       <p className={SUMMARY}>
         <RichText text={PROJECT_FUND_SUMMARY} />
       </p>
-      <a href={PROJECT_FUND_FORM_URL} target="_blank" rel="noreferrer" className={`${BUTTON.solid} mt-6 text-center leading-snug max-sm:px-5 max-sm:text-[15px]`}>
-        Apply: Student Project Fund (Google Form)
-      </a>
+      <ApplyButton href={PROJECT_FUND_FORM_URL} label="Apply: Student Project Fund (Google Form)" className="mt-6" />
     </div>
   );
 }

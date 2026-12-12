@@ -2,7 +2,6 @@ import PageHeader from "../../components/PageHeader";
 import StfChat from "../../components/StfChat/StfChat";
 import TextLink from "../../components/TextLink";
 import { CONTAINER } from "../../components/ui";
-import { useScrollToHashOnLoad } from "../../hooks/useScrollToHashOnLoad";
 import ProjectFund from "./ProjectFund";
 import TravelFund from "./TravelFund";
 
@@ -13,8 +12,6 @@ import TravelFund from "./TravelFund";
  * The chat button for travel fund questions floats in the bottom right corner.
  */
 export default function Funding() {
-  useScrollToHashOnLoad();
-
   return (
     <>
       <PageHeader title="Funding">

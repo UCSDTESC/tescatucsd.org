@@ -1,4 +1,5 @@
 import Icon from "../../components/Icon";
+import type { BoardMember } from "../../data/members";
 import { fallbackTo, MEMBER_PLACEHOLDER, smallMemberPhoto } from "../../utils/images";
 
 /** The round icon links under a member (email, LinkedIn). They are the only part of the card that reacts to the pointer. */
@@ -26,24 +27,12 @@ function initialsOf(name: string) {
     .slice(0, 2);
 }
 
-/** An envelope, for the email link. */
-function MailIcon() {
-  return (
-    <svg className="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 7-10 6L2 7" />
-    </svg>
-  );
-}
-
 /**
  * One board member: a framed photo, then their name, role, and icon links for email and LinkedIn when they have them.
- * `row` is one member from src/data/members.ts: [name, role, major, image, linkedIn?, email?, imagePosition?, imageFit?].
- * The major is in the data but is not shown.
  * `index` is the card's place in its list, which picks the photo's tilt. `large` is the wider card.
  */
-export default function MemberCard({ row, index = 0, large = false }: { row: string[]; index?: number; large?: boolean }) {
-  const [name, role, , image, linkedIn, email, position, fit] = row;
+export default function MemberCard({ member, index = 0, large = false }: { member: BoardMember; index?: number; large?: boolean }) {
+  const { name, role, image, linkedIn, email, imagePosition, imageFit } = member;
   const hasPhoto = Boolean(image) && !image.includes(MEMBER_PLACEHOLDER);
 
   return (
@@ -63,8 +52,8 @@ export default function MemberCard({ row, index = 0, large = false }: { row: str
             loading={large ? "eager" : "lazy"}
             decoding="async"
             {...(large && index < 2 ? { fetchpriority: "high" } : {})}
-            // which part of the photo to keep comes from the member's row in the data file
-            style={{ objectPosition: position || "center", objectFit: fit === "contain" ? "contain" : "cover" }}
+            // which part of the photo to keep comes from the member's entry in the data file
+            style={{ objectPosition: imagePosition || "center", objectFit: imageFit === "contain" ? "contain" : "cover" }}
           />
         ) : (
           <span className="grid size-full place-items-center bg-soft font-display text-[clamp(40px,4vw,56px)] font-bold tracking-wider text-ink" aria-hidden="true">
@@ -78,7 +67,7 @@ export default function MemberCard({ row, index = 0, large = false }: { row: str
         <div className="mt-3 flex gap-2">
           {email && (
             <a className={ICON_LINK} href={`mailto:${email}`} aria-label={`Email ${name}`} title={email}>
-              <MailIcon />
+              <Icon name="mail" className="size-[17px]" />
             </a>
           )}
           {linkedIn && (

@@ -4,26 +4,20 @@ import WideEventCard, { WIDE_EVENT_LIST } from "../../components/events/WideEven
 import { CONTAINER, SECTION_HEADING, TEXT_LINK } from "../../components/ui";
 import { PORTAL_URL } from "../../data/links";
 import { useSplitEvents } from "../../hooks/useSplitEvents";
-import { orderEvents } from "../../utils/events";
-import PastEvents from "./PastEvents";
+import PastEvents, { PAST_EVENTS_GRID } from "./PastEvents";
 import PosterPlaceholders from "./PosterPlaceholders";
 
 // The upcoming events: a grid of large posters. One or two events would leave most of that grid's row
 // empty, so they are shown as wide cards side by side instead (WideEventCard.tsx).
 const UPCOMING_GRID = "grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8";
 const WIDE_UP_TO = 2;
-// the placeholders shown while the past events load
-const SMALL_GRID = "grid grid-cols-3 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(clamp(132px,10.5vw,164px),1fr))] sm:gap-[clamp(16px,1.8vw,24px)]";
 
 /**
  * The Events page: the events still to come, then the past events of one school year at a time (chips pick the year).
  * The events are read live from the TESC portal, and each one links to its page there, where people sign up.
  */
 export default function Events() {
-  const { upcomingEvents, pastEvents, loading, failed } = useSplitEvents();
-  const events = orderEvents(upcomingEvents, pastEvents);
-  const upcoming = events.filter((event) => event.upcoming);
-  const past = events.filter((event) => !event.upcoming);
+  const { upcoming, past, loading, failed } = useSplitEvents();
 
   return (
     <>
@@ -58,7 +52,7 @@ export default function Events() {
             {upcoming.length > 0 && (
               <ul className={upcoming.length <= WIDE_UP_TO ? WIDE_EVENT_LIST : UPCOMING_GRID}>
                 {upcoming.map((event, i) => (
-                  <li key={event.id ?? event.name}>
+                  <li key={event.id}>
                     {upcoming.length <= WIDE_UP_TO ? (
                       <WideEventCard event={event} lead={i === 0} eager />
                     ) : (
@@ -74,7 +68,7 @@ export default function Events() {
             <h2 id="past-heading" className={`${SECTION_HEADING} mb-6 lg:mb-8`}>
               Past Events
             </h2>
-            {loading ? <PosterPlaceholders count={7} className={SMALL_GRID} /> : <PastEvents events={past} />}
+            {loading ? <PosterPlaceholders count={7} className={PAST_EVENTS_GRID} /> : <PastEvents events={past} />}
           </section>
         </>
       )}

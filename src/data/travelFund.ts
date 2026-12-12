@@ -19,6 +19,16 @@ export const MATCHING_FUNDS_URL = "https://jacobsschool.ucsd.edu/idea/resources/
 export const BLINK_STUDENT_TRAVEL_URL =
   "https://blink.ucsd.edu/travel/travel-policy-procedures/register-travelers/student-travel.html";
 
+/** Section ids and titles shared by TravelFund.tsx and the "On this page" navigation (OnThisPage.tsx). */
+export const TRAVEL_FUND_SECTIONS = {
+  about: { id: "about-travel-fund", title: "About the Student Travel Fund" },
+  timeline: { id: "timeline", title: "Application & Review Timeline" },
+  policies: { id: "policies", title: "Important Reimbursement Policies" },
+  documentation: { id: "documentation", title: "Required Business Travel Documentation" },
+  application: { id: "application", title: "Application Overview" },
+  otherFunding: { id: "other-funding", title: "Other Funding Resources" },
+} as const;
+
 /** "Application & Review Timeline": the four steps, in order. */
 export const TRAVEL_FUND_TIMELINE: RichText[] = [
   [{ text: "Submit an Application:", bold: true }, { text: " Use the Google Form linked at the bottom of this page." }],

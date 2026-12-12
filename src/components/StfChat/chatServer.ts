@@ -45,12 +45,19 @@ export function emailLink(question: string): string {
 }
 
 /** Sends the whole conversation to the server and returns its answer. If that fails, returns an error message to show instead. */
-export async function askServer(history: Message[]): Promise<Message> {
+export async function askServer(history: Message[], signal?: AbortSignal): Promise<Message> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  function forwardAbort() {
+    controller.abort();
+  }
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", forwardAbort, { once: true });
+
   try {
+    if (!CHAT_URL) throw new Error("missing chat URL");
     // text/plain keeps this a "simple" request, which Google Apps Script web apps accept from other sites.
-    const response = await fetch(CHAT_URL as string, {
+    const response = await fetch(CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
@@ -59,6 +66,7 @@ export async function askServer(history: Message[]): Promise<Message> {
       }),
       signal: controller.signal,
     });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (typeof data.reply !== "string") throw new Error("bad reply");
     return { role: "assistant", content: data.reply, sig: data.sig, needsHuman: !!data.needsHuman };
@@ -66,5 +74,6 @@ export async function askServer(history: Message[]): Promise<Message> {
     return { role: "assistant", content: NETWORK_ERROR, needsHuman: true, local: true };
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", forwardAbort);
   }
 }

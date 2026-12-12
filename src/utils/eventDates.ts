@@ -1,6 +1,6 @@
 // Pure helpers that turn an event's date into the words the site shows. All of them use San Diego time,
 // because the portal stores dates in UTC and TESC events happen in San Diego.
-import { sanDiego, type Event, type SiteEvent } from "./events";
+import { sanDiego, type SiteEvent } from "./events";
 
 const dayOf = sanDiego({ weekday: "long", month: "long", day: "numeric" }); // "Tuesday, January 5"
 const timeOf = sanDiego({ hour: "numeric", minute: "2-digit" }); // "11:00 AM"
@@ -39,14 +39,14 @@ export function schoolYearOf(date: string | null | undefined) {
 }
 
 /** One school year and the events held in it. */
-export type SchoolYear<T extends Event> = { name: string; events: T[] };
+export type SchoolYear = { name: string; events: SiteEvent[] };
 
 /**
  * Splits a list of events (already sorted newest first) into school years, keeping the order.
  * Events with no date are put under "No date".
  */
-export function groupBySchoolYear<T extends Event>(events: T[]) {
-  const years: SchoolYear<T>[] = [];
+export function groupBySchoolYear(events: SiteEvent[]) {
+  const years: SchoolYear[] = [];
   for (const event of events) {
     const name = schoolYearOf(event.date) || "No date";
     const last = years[years.length - 1];

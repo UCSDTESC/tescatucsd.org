@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { RichText as RichTextData } from "../data/richText";
 import TextLink from "./TextLink";
 
@@ -10,7 +11,7 @@ export default function RichText({ text }: { text: RichTextData }) {
   return (
     <>
       {text.map((part, index) => {
-        if (part.href) {
+        if ("href" in part && part.href) {
           return (
             <TextLink key={index} href={part.href}>
               {part.text}
@@ -18,7 +19,7 @@ export default function RichText({ text }: { text: RichTextData }) {
           );
         }
         if (part.bold) return <strong key={index}>{part.text}</strong>;
-        return <span key={index}>{part.text}</span>;
+        return <Fragment key={index}>{part.text}</Fragment>;
       })}
     </>
   );

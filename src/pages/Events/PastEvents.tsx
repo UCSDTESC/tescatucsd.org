@@ -8,6 +8,10 @@ import { groupBySchoolYear, shortDate } from "../../utils/eventDates";
 /** The chip that shows every school year at once. */
 const ALL = "All";
 
+/** The grid shared by the past event posters and their loading placeholders (Events.tsx). */
+export const PAST_EVENTS_GRID =
+  "grid grid-cols-3 items-start gap-x-3 gap-y-[22px] sm:grid-cols-[repeat(auto-fill,minmax(clamp(132px,10.5vw,164px),1fr))] sm:gap-x-[clamp(16px,1.8vw,24px)] sm:gap-y-[clamp(28px,2.8vw,40px)]";
+
 /**
  * The past events as a grid of small posters, one school year at a time. Chips pick the year (the newest
  * one at first) or "All". Each poster opens the event on the portal.
@@ -32,10 +36,7 @@ export default function PastEvents({ events }: { events: SiteEvent[] }) {
   return (
     <>
       <Chips label="Show a school year" options={options} value={picked} onChange={setChosen} />
-      <ul
-        ref={grid}
-        className="mt-7 grid grid-cols-3 items-start gap-x-3 gap-y-[22px] sm:grid-cols-[repeat(auto-fill,minmax(clamp(132px,10.5vw,164px),1fr))] sm:gap-x-[clamp(16px,1.8vw,24px)] sm:gap-y-[clamp(28px,2.8vw,40px)]"
-      >
+      <ul ref={grid} className={`mt-7 ${PAST_EVENTS_GRID}`}>
         {shown.flatMap((year) => [
           // the year's own tile is only needed when several years are in the grid
           picked === ALL && (
@@ -48,7 +49,7 @@ export default function PastEvents({ events }: { events: SiteEvent[] }) {
             </li>
           ),
           ...year.events.map((event) => (
-            <li key={event.id ?? event.name}>
+            <li key={event.id}>
               <a href={event.link} className="group flex flex-col rounded-sm">
                 <span className="mb-1.5 block transition-transform duration-200 ease-out-soft group-hover:-translate-y-1 group-focus-visible:-translate-y-1 group-active:translate-y-0 motion-reduce:transition-none sm:mb-2.5">
                   <EventPoster event={event} nameBeside />

@@ -10,8 +10,7 @@
     />
     <!-- the color of the browser's own bars on phones: white, like the site's nav bar (theme.ts changes it in dark mode) -->
     <meta name="theme-color" content="#ffffff" />
-    <!-- light or dark mode before first paint, plus page-specific preload/preconnect hints so inner pages
-         never download the homepage hero photo or open an unused connection -->
+    <!-- light or dark mode before first paint, plus homepage hero photo preload so inner pages never download it -->
     <script>
       (function () {
         var theme = null;
@@ -20,23 +19,19 @@
         } catch (e) {}
         if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = theme;
+        if (theme === "dark") {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", "#0A121C");
+        }
 
-        var path = location.pathname;
-        var head = document.head;
+        var path = location.pathname.replace(/\/+$/, "") || "/";
         if (path === "/" || path === "/index.html") {
           var hero = document.createElement("link");
           hero.rel = "preload";
           hero.as = "image";
           hero.fetchPriority = "high";
           hero.href = matchMedia("(max-width: 640px)").matches ? "/home/montage/photo-slideshow_5-800.webp" : "/home/montage/photo-slideshow_5.webp";
-          head.appendChild(hero);
-        }
-        if (path === "/" || path === "/index.html" || path === "/events") {
-          var sb = document.createElement("link");
-          sb.rel = "preconnect";
-          sb.href = "https://mxbwjmjpevvyejnugisy.supabase.co";
-          sb.crossOrigin = "";
-          head.appendChild(sb);
+          document.head.appendChild(hero);
         }
       })();
     </script>

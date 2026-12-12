@@ -2,6 +2,8 @@
 // for each are in src/index.css. ThemeToggle.tsx is the switch; the useTheme hook reads the mode. The visitor's choice is remembered in the browser (localStorage). Until they
 // choose, the site follows their device's setting. The small script in index.html sets the attribute before
 // the page is first drawn, so the wrong colors never flash.
+import { prefersReducedMotion } from "./motion";
+
 export type Theme = "light" | "dark";
 
 const KEY = "tesc-theme"; // index.html reads the same name
@@ -53,7 +55,7 @@ export function setTheme(theme: Theme, from?: { x: number; y: number }) {
   const doc = document as Document & {
     startViewTransition?: (update: () => void) => { ready: Promise<unknown>; finished: Promise<unknown> };
   };
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = prefersReducedMotion();
   // while this class is on, nothing fades on its own (src/index.css)
   root.classList.add("theme-swap");
   function done() {

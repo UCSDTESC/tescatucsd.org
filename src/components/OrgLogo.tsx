@@ -25,16 +25,6 @@ function paddingFor(org: OrgTileData) {
 }
 
 /**
- * How much to enlarge the logo inside its tile. `zoom` (from LOGO_LOOKS in src/data/content.ts) is for a logo
- * file that has empty space around the logo. A logo marked `cover` and `pos` there was cut to its left part
- * on the old site; here the whole logo is shown, so it is not enlarged.
- */
-function zoomFor(org: OrgTileData) {
-  const { cover, pos, zoom } = org.look;
-  return cover && pos ? 1 : (zoom ?? 1);
-}
-
-/**
  * One member organization's logo on a tile that fills its parent. Only the logo is drawn, never the name:
  * the name is the image's alt text. The whole logo is always shown, never cut off.
  * Put it inside a link or a button with the class `group` (see FACE above).
@@ -55,7 +45,7 @@ export default function OrgLogo({ org, decorative = false, className = "" }: { o
         alt={decorative ? "" : org.name}
         loading="lazy"
         decoding="async"
-        style={{ scale: zoomFor(org) }}
+        style={org.look.zoom ? { scale: org.look.zoom } : undefined}
       />
     </span>
   );

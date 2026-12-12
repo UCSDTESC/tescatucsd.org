@@ -1,615 +1,421 @@
-export type CouncilMember = {
-  Name: string;
-  OrgAcronym: string;
-  Links: string[];
-  Image: string;
+// Every member organization on TESC's council, listed once with its department categories and links.
+// Logos live in public/council-member-logos/ (with WebP copies in public/home/logos-clean/).
+
+export const ORG_CATEGORIES = [
+  "All",
+  "Bioengineering",
+  "Chemical/Nano",
+  "Structural",
+  "Computer",
+  "Electrical",
+  "Mechanical",
+  "Robotics",
+  "Interdisciplinary/General",
+] as const;
+
+export type OrgCategory = Exclude<(typeof ORG_CATEGORIES)[number], "All">;
+
+export type Organization = {
+  name: string;
+  acronym: string;
+  image: string;
+  website?: string;
+  instagram?: string;
+  categories: OrgCategory[];
 };
 
-export const allCouncilMembers: CouncilMember[] = [
-  {
-    Name: "American Institute of Aeronautics and Astronautics",
-    OrgAcronym: "AIAA",
-    Links: ["https://www.aiaaucsd.com/", "https://www.instagram.com/ucsdaiaa/"],
-    Image: "AIAA.png",
-  },
-  {
-    Name: "American Institute of Chemical Engineers",
-    OrgAcronym: "AIChE",
-    Links: ["https://www.aiche.ucsd.edu/", "https://www.instagram.com/aicheatucsd/"],
-    Image: "AIChE.jpeg",
-  },
-  {
-    Name: "Association for Computing Machinery",
-    OrgAcronym: "ACM",
-    Links: ["https://acmucsd.com", "https://www.instagram.com/acm.ucsd/"],
-    Image: "ACM.png",
-  },
-  {
-    Name: "Biomedical Engineering Society",
-    OrgAcronym: "BMES",
-    Links: ["https://linktr.ee/ucsdbmes", "https://www.instagram.com/ucsd_bmes/"],
-    Image: "BMES.png",
-  },
-  {
-    Name: "Chem-E-Car at UCSD",
-    OrgAcronym: "CEC",
-    Links: ["https://chemecarucsd.mystrikingly.com/", "https://www.instagram.com/chemecaratucsd/"],
-    Image: "CEC.jpg",
-  },
-  {
-    Name: "Chinese Engineering Society",
-    OrgAcronym: "CES",
-    Links: ["https://ucsdces.com", "https://www.instagram.com/ces.at.ucsd/"],
-    Image: "CES.jpeg",
-  },
-  {
-    Name: "Computer Science & Engineering Society",
-    OrgAcronym: "CSES",
-    Links: ["https://csesucsd.com", "https://www.instagram.com/cses_ucsd/"],
-    Image: "CSES.png",
-  },
-  {
-    Name: "CS foreach",
-    OrgAcronym: "CSFE",
-    Links: ["https://www.csforeach.org/", "https://www.instagram.com/csforeach/"],
-    Image: "CSFE.png",
-  },
-  {
-    Name: "Data Science Society",
-    OrgAcronym: "DS3",
-    Links: ["https://www.ds3ucsd.com", "https://www.instagram.com/ds3atucsd/"],
-    Image: "DS3.png",
-  },
-  {
-    Name: "Design/Build/Fly at UCSD",
-    OrgAcronym: "DBF",
-    Links: ["https://www.dbfucsd.com/", "https://www.instagram.com/dbf_atucsd/"],
-    Image: "DBF.png",
-  },
-  {
-    Name: "ECE Undergraduate Student Council",
-    OrgAcronym: "ECE USC",
-    Links: ["https://www.eceusc.org/", "https://www.instagram.com/eceusc_ucsandiego/"],
-    Image: "ECE-USC.png",
-  },
-  {
-    Name: "Engineering World Health",
-    OrgAcronym: "EWH",
-    Links: ["https://linktr.ee/ewh.at.ucsd", "https://www.instagram.com/ewh.at.ucsd/"],
-    Image: "EWH.png",
-  },
-  {
-    Name: "Engineers Without Borders at UCSD",
-    OrgAcronym: "EWB",
-    Links: ["https://linktr.ee/ewbucsandiego", "https://www.instagram.com/ewb.at.ucsd/"],
-    Image: "EWB.png",
-  },
-  {
-    Name: "EnVisionaries",
-    OrgAcronym: "EnV",
-    Links: ["https://linktr.ee/Envisionaries", "https://www.instagram.com/envisionucsd/"],
-    Image: "EnV.png",
-  },
-  {
-    Name: "Eta Kappa Nu",
-    OrgAcronym: "HKN",
-    Links: ["https://hkn.ucsd.edu/", "https://www.instagram.com/hkn.at.ucsd/"],
-    Image: "HKN.png",
-  },
-  {
-    Name: "Gender Minorities in Bioengineering",
-    OrgAcronym: "GMBE",
-    Links: ["https://linktr.ee/gmbeucsd", "https://www.instagram.com/gmbe.ucsd/"],
-    Image: "GMBE.jpeg",
-  },
-  {
-    Name: "Human Powered Submarine at UC San Diego",
-    OrgAcronym: "HPS",
-    Links: ["https://www.humanpoweredsubatucsd.org/", "https://www.instagram.com/hpsatucsd/"],
-    Image: "HPS.jpeg",
-  },
-  {
-    Name: "Institute of Electrical and Electronics Engineers",
-    OrgAcronym: "IEEE",
-    Links: ["https://ieeeucsd.org/", "https://www.instagram.com/ieee.at.ucsd"],
-    Image: "IEEE.png",
-  },
-  {
-    Name: "International Society for Pharmaceutical Engineering",
-    OrgAcronym: "ISPE",
-    Links: ["https://ispeucsd.weebly.com/", "https://www.instagram.com/ispeucsd/"],
-    Image: "ISPE.png",
-  },
-  {
-    Name: "KK6UC Amateur Radio Club at UC San Diego",
-    OrgAcronym: "KK6UC",
-    Links: ["https://kk6uc.ucsd.edu/", "https://www.instagram.com/kk6uc/"],
-    Image: "KK6UC.jpeg",
-  },
-  {
-    Name: "NanoEngineering & Technology Society",
-    OrgAcronym: "NETS",
-    Links: ["https://netsucsd.weebly.com/", "https://www.instagram.com/netsatucsd/"],
-    Image: "NETS.png",
-  },
-  {
-    Name: "National Society of Black Engineers\nat UC San Diego",
-    OrgAcronym: "NSBE",
-    Links: ["https://nsbeatucsd.github.io/", "https://www.instagram.com/nsbeatucsd/"],
-    Image: "NSBE.png",
-  },
-  {
-    Name: "out in Science, Technology, Engineering and Mathematics",
-    OrgAcronym: "oSTEM",
-    Links: ["https://ostematucsd.com/", "https://www.instagram.com/ostematucsd/"],
-    Image: "oSTEM.png",
-  },
-  {
-    Name: "Project in a Box",
-    OrgAcronym: "PiB",
-    Links: ["https://sites.google.com/ucsd.edu/projectinabox/home/", "https://www.instagram.com/pibucsd/"],
-    Image: "PiB.png",
-  },
-  {
-    Name: "Rocket Propulsion Laboratory",
-    OrgAcronym: "RPL",
-    Links: ["https://www.rocketproplab.org/", "https://www.instagram.com/rplatucsd/"],
-    Image: "RPL.png",
-  },
-  {
-    Name: "Society of Asian Scientists and Engineers",
-    OrgAcronym: "SASE",
-    Links: ["https://saseatucsd.weebly.com/about-us.html", "https://www.instagram.com/saseatucsd/"],
-    Image: "SASE.png",
-  },
-  {
-    Name: "Society of Automotive Engineers at UC San Diego",
-    OrgAcronym: "SAE",
-    Links: ["https://sae.eng.ucsd.edu/", "https://www.instagram.com/tritonracing/"],
-    Image: "SAE.png",
-  },
-  {
-    Name: "Society of Civil and Structural Engineers",
-    OrgAcronym: "SCSE",
-    Links: ["https://www.ucsdscse.com/", "https://www.instagram.com/scse.ucsd/"],
-    Image: "SCSE.png",
-  },
-  {
-    Name: "Society of Hispanic Professional Engineers at UC San Diego",
-    OrgAcronym: "SHPE",
-    Links: ["https://sites.google.com/view/shpeucsd/home", "https://www.instagram.com/shpeatucsd/"],
-    Image: "SHPE.png",
-  },
-  {
-    Name: "Society of Women Engineers",
-    OrgAcronym: "SWE",
-    Links: ["https://swe-ucsd.netlify.app/", "https://www.instagram.com/swe.atucsd/"],
-    Image: "SWE.png",
-  },
-  {
-    Name: "Student Foundation Investment Committee UCSD",
-    OrgAcronym: "SFIC",
-    Links: ["https://ucsdsfic.weebly.com/about.html", "https://www.instagram.com/sfic_ucsd/"],
-    Image: "SFIC.jpeg",
-  },
-  {
-    Name: "Students for the Exploration and Development of Space",
-    OrgAcronym: "SEDS",
-    Links: ["https://www.sedsucsd.org/", "https://www.instagram.com/seds_ucsd/"],
-    Image: "SEDS.jpeg",
-  },
-  {
-    Name: "Tau Beta Pi",
-    OrgAcronym: "TBP",
-    Links: ["https://tbp.ucsd.edu/home", "https://www.instagram.com/tbp.atucsd/"],
-    Image: "TBP.png",
-  },
-  {
-    Name: "Triangle",
-    OrgAcronym: "Triangle",
-    Links: ["https://linktr.ee/UCSDTriangle", "https://www.instagram.com/triangle_ucsd/"],
-    Image: "Triangle.png",
-  },
-  {
-    Name: "Triton AI",
-    OrgAcronym: "Triton AI",
-    Links: ["https://triton-ai.eng.ucsd.edu/", "https://www.instagram.com/triton.ai/"],
-    Image: "Triton-AI.jpeg",
-  },
-  {
-    Name: "Triton BAJA",
-    OrgAcronym: "Triton BAJA",
-    Links: ["https://triton-baja.github.io/triton-baja-website/", "https://www.instagram.com/tritonbaja/"],
-    Image: "Triton-BAJA.png",
-  },
-  {
-    Name: "Triton Droids",
-    OrgAcronym: "Triton Droids",
-    Links: ["https://www.tritondroids.com/", "https://www.instagram.com/tritondroids/"],
-    Image: "Triton-Droids.jpeg",
-  },
-  {
-    Name: "Triton NeuroTech",
-    OrgAcronym: "TNT",
-    Links: ["https://sites.google.com/ucsd.edu/triton-neurotech/", "https://www.instagram.com/tritonneurotech/"],
-    Image: "TNT.jpeg",
-  },
-  {
-    Name: "Triton Quantitative Trading",
-    OrgAcronym: "TQT",
-    Links: ["https://tquantt.com/", "https://www.instagram.com/tqt_at_ucsandiego/"],
-    Image: "TQT.jpeg",
+export const ORGANIZATIONS: Organization[] = [
+  {
+    name: "American Institute of Aeronautics and Astronautics",
+    acronym: "AIAA",
+    website: "https://www.aiaaucsd.com/",
+    instagram: "https://www.instagram.com/ucsdaiaa/",
+    image: "AIAA.png",
+    categories: [],
   },
-  {
-    Name: "Triton Racing",
-    OrgAcronym: "Triton Racing",
-    Links: ["https://sae.eng.ucsd.edu/", "https://www.instagram.com/tritonracing/"],
-    Image: "Triton-Racing.png",
-  },
-  {
-    // Have an instagram link but website does not work
-    Name: "Triton Robosub",
-    OrgAcronym: "RBSB",
-    Links: ["https://robosub.org/programs/2025/", "https://www.instagram.com/tritonrobosub/"],
-    Image: "RBSB.png",
-  },
-  {
-    Name: "Triton Robotics",
-    OrgAcronym: "TR",
-    Links: ["https://tritonrobotics.org/", "https://www.instagram.com/tritonrobotics/"],
-    Image: "TR.png",
-  },
-  {
-    Name: "Triton Software Engineering",
-    OrgAcronym: "TSE",
-    Links: ["https://tritonse.github.io/", "https://www.instagram.com/ucsd_tse/"],
-    Image: "TSE.png",
-  },
-  {
-    Name: "Triton Solar Car",
-    OrgAcronym: "TSC",
-    Links: ["https://ucsdsolarcar.org/", "https://www.instagram.com/tritonsolarcar/"],
-    Image: "TSC.png",
-  },
-  {
-    Name: "Triton Unmanned Aerial Systems",
-    OrgAcronym: "TUAS",
-    Links: ["https://tritonuas.com/", "https://www.instagram.com/tritonuas/"],
-    Image: "TUAS.png",
-  },
-  {
-    Name: "Vertical Flight Society @ UC San Diego",
-    OrgAcronym: "VFS",
-    Links: ["https://vfsucsd.wixsite.com/vfsucsd", "https://www.instagram.com/vfs.ucsd/"],
-    Image: "VFS.jpeg",
-  },
-  {
-    Name: "Women in Computing",
-    OrgAcronym: "WIC",
-    Links: ["https://ucsdwic.github.io/", "https://www.instagram.com/wicatucsd/"],
-    Image: "WIC.jpeg",
-  },
-  {
-    Name: "Yonder Deep",
-    OrgAcronym: "Yonder Deep",
-    Links: ["https://yonder-deep.github.io/Website/index.html", "https://www.instagram.com/yonderdeep/"],
-    Image: "Yonder-Deep.jpeg",
-  },
-  {
-    Name: "Yonder Dynamics",
-    OrgAcronym: "YNDR",
-    Links: ["https://yonderdynamics.org/", "https://www.instagram.com/yonderdynamics/"],
-    Image: "YNDR.jpeg",
-  },
-];
-
-export const bioengineeringOrgs = [
-  {
-    Name: "Biomedical Engineering Society",
-    OrgAcronym: "BMES",
-    Links: ["https://linktr.ee/ucsdbmes", "https://www.instagram.com/ucsd_bmes/"],
-    Image: "BMES.png",
-  },
-  {
-    Name: "Gender Minorities in Bioengineering",
-    OrgAcronym: "GMBE",
-    Links: ["https://linktr.ee/gmbeucsd", "https://www.instagram.com/gmbe.ucsd/"],
-    Image: "GMBE.jpeg",
-  },
-];
-
-export const chemicalNanoOrgs = [
-  {
-    Name: "American Institute of Chemical Engineers",
-    OrgAcronym: "AIChE",
-    Links: ["https://www.aiche.ucsd.edu/", "https://www.instagram.com/aicheatucsd/"],
-    Image: "AIChE.jpeg",
-  },
-  {
-    Name: "NanoEngineering & Technology Society",
-    OrgAcronym: "NETS",
-    Links: ["https://netsucsd.weebly.com/", "https://www.instagram.com/netsatucsd/"],
-    Image: "NETS.png",
-  },
-];
-
-export const structuralOrgs: CouncilMember[] = [
-  {
-    Name: "Society of Civil and Structural Engineers",
-    OrgAcronym: "SCSE",
-    Links: ["https://www.ucsdscse.com/", "https://www.instagram.com/scse.ucsd/"],
-    Image: "SCSE.png",
-  },
-];
-
-export const computerOrgs: CouncilMember[] = [
-  {
-    Name: "Association for Computing Machinery",
-    OrgAcronym: "ACM",
-    Links: ["https://acmucsd.com", "https://www.instagram.com/acm.ucsd/"],
-    Image: "ACM.png",
-  },
-  {
-    Name: "Computer Science & Engineering Society",
-    OrgAcronym: "CSES",
-    Links: ["https://csesucsd.com", "https://www.instagram.com/cses_ucsd/"],
-    Image: "CSES.png",
-  },
-  {
-    Name: "CS foreach",
-    OrgAcronym: "CSFE",
-    Links: ["https://www.csforeach.org/", "https://www.instagram.com/csforeach/"],
-    Image: "CSFE.png",
-  },
-  {
-    Name: "Data Science Society",
-    OrgAcronym: "DS3",
-    Links: ["https://www.ds3ucsd.com", "https://www.instagram.com/ds3atucsd/"],
-    Image: "DS3.png",
-  },
-  {
-    Name: "Women in Computing",
-    OrgAcronym: "WIC",
-    Links: ["https://ucsdwic.github.io/", "https://www.instagram.com/wicatucsd/"],
-    Image: "WIC.jpeg",
+  {
+    name: "American Institute of Chemical Engineers",
+    acronym: "AIChE",
+    website: "https://www.aiche.ucsd.edu/",
+    instagram: "https://www.instagram.com/aicheatucsd/",
+    image: "AIChE.jpeg",
+    categories: ["Chemical/Nano"],
   },
-  {
-    Name: "Triton AI",
-    OrgAcronym: "Triton AI",
-    Links: ["https://triton-ai.eng.ucsd.edu/", "https://www.instagram.com/triton.ai/"],
-    Image: "Triton-AI.jpeg",
-  },
-  {
-    Name: "Triton Software Engineering",
-    OrgAcronym: "TSE",
-    Links: ["https://tritonse.github.io/", "https://www.instagram.com/ucsd_tse/"],
-    Image: "TSE.png",
-  },
-  {
-    Name: "Triton Quantitative Trading",
-    OrgAcronym: "TQT",
-    Links: ["https://tquantt.com/", "https://www.instagram.com/tqt_at_ucsandiego/"],
-    Image: "TQT.jpeg",
+  {
+    name: "Association for Computing Machinery",
+    acronym: "ACM",
+    website: "https://acmucsd.com",
+    instagram: "https://www.instagram.com/acm.ucsd/",
+    image: "ACM.png",
+    categories: ["Computer"],
   },
-];
-
-export const electricalOrgs: CouncilMember[] = [
-  {
-    Name: "Institute of Electrical and Electronics Engineers",
-    OrgAcronym: "IEEE",
-    Links: ["https://ieeeucsd.org/", "https://www.instagram.com/ieee.at.ucsd"],
-    Image: "IEEE.png",
+  {
+    name: "Biomedical Engineering Society",
+    acronym: "BMES",
+    website: "https://linktr.ee/ucsdbmes",
+    instagram: "https://www.instagram.com/ucsd_bmes/",
+    image: "BMES.png",
+    categories: ["Bioengineering"],
   },
-  {
-    Name: "ECE Undergraduate Student Council",
-    OrgAcronym: "ECE USC",
-    Links: ["https://www.eceusc.org/", "https://www.instagram.com/eceusc_ucsandiego/"],
-    Image: "ECE-USC.png",
+  {
+    name: "Chem-E-Car at UCSD",
+    acronym: "CEC",
+    website: "https://chemecarucsd.mystrikingly.com/",
+    instagram: "https://www.instagram.com/chemecaratucsd/",
+    image: "CEC.jpg",
+    categories: ["Mechanical"],
   },
-];
-
-export const mechanicalOrgs: CouncilMember[] = [
-  {
-    Name: "Chem-E-Car at UCSD",
-    OrgAcronym: "CEC",
-    Links: ["https://chemecarucsd.mystrikingly.com/", "https://www.instagram.com/chemecaratucsd/"],
-    Image: "CEC.jpg",
+  {
+    name: "Chinese Engineering Society",
+    acronym: "CES",
+    website: "https://ucsdces.com",
+    instagram: "https://www.instagram.com/ces.at.ucsd/",
+    image: "CES.jpeg",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Design/Build/Fly at UCSD",
-    OrgAcronym: "DBF",
-    Links: ["https://www.dbfucsd.com/", "https://www.instagram.com/dbf_atucsd/"],
-    Image: "DBF.png",
+  {
+    name: "Computer Science & Engineering Society",
+    acronym: "CSES",
+    website: "https://csesucsd.com",
+    instagram: "https://www.instagram.com/cses_ucsd/",
+    image: "CSES.png",
+    categories: ["Computer"],
   },
-  {
-    Name: "Rocket Propulsion Laboratory",
-    OrgAcronym: "RPL",
-    Links: ["https://www.rocketproplab.org/", "https://www.instagram.com/rplatucsd/"],
-    Image: "RPL.png",
+  {
+    name: "CS foreach",
+    acronym: "CSFE",
+    website: "https://www.csforeach.org/",
+    instagram: "https://www.instagram.com/csforeach/",
+    image: "CSFE.png",
+    categories: ["Computer"],
   },
-  {
-    Name: "Society of Automotive Engineers at UC San Diego",
-    OrgAcronym: "SAE",
-    Links: ["https://sae.eng.ucsd.edu/", "https://www.instagram.com/tritonracing/"],
-    Image: "SAE.png",
+  {
+    name: "Data Science Society",
+    acronym: "DS3",
+    website: "https://www.ds3ucsd.com",
+    instagram: "https://www.instagram.com/ds3atucsd/",
+    image: "DS3.png",
+    categories: ["Computer"],
   },
-  {
-    Name: "Triton BAJA",
-    OrgAcronym: "Triton BAJA",
-    Links: ["https://triton-baja.github.io/triton-baja-website/", "https://www.instagram.com/tritonbaja/"],
-    Image: "Triton-BAJA.png",
+  {
+    name: "Design/Build/Fly at UCSD",
+    acronym: "DBF",
+    website: "https://www.dbfucsd.com/",
+    instagram: "https://www.instagram.com/dbf_atucsd/",
+    image: "DBF.png",
+    categories: ["Mechanical"],
   },
-  {
-    Name: "Triton Solar Car",
-    OrgAcronym: "TSC",
-    Links: ["https://ucsdsolarcar.org/", "https://www.instagram.com/tritonsolarcar/"],
-    Image: "TSC.png",
+  {
+    name: "ECE Undergraduate Student Council",
+    acronym: "ECE USC",
+    website: "https://www.eceusc.org/",
+    instagram: "https://www.instagram.com/eceusc_ucsandiego/",
+    image: "ECE-USC.png",
+    categories: ["Electrical"],
   },
-  {
-    Name: "Triton Racing",
-    OrgAcronym: "Triton Racing",
-    Links: ["https://sae.eng.ucsd.edu/", "https://www.instagram.com/tritonracing/"],
-    Image: "Triton-Racing.png",
+  {
+    name: "Engineering World Health",
+    acronym: "EWH",
+    website: "https://linktr.ee/ewh.at.ucsd",
+    instagram: "https://www.instagram.com/ewh.at.ucsd/",
+    image: "EWH.png",
+    categories: [],
   },
-];
-
-export const aeronaticsOrgs: CouncilMember[] = [
-  {
-    Name: "American Institute of Aeronautics and Astronautics",
-    OrgAcronym: "AIAA",
-    Links: ["https://www.aiaaucsd.com/", "https://www.instagram.com/ucsdaiaa/"],
-    Image: "AIAA.png",
+  {
+    name: "Engineers Without Borders at UCSD",
+    acronym: "EWB",
+    website: "https://linktr.ee/ewbucsandiego",
+    instagram: "https://www.instagram.com/ewb.at.ucsd/",
+    image: "EWB.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Students for the Exploration and Development of Space",
-    OrgAcronym: "SEDS",
-    Links: ["https://www.sedsucsd.org/", "https://www.instagram.com/seds_ucsd/"],
-    Image: "SEDS.jpeg",
+  {
+    name: "EnVisionaries",
+    acronym: "EnV",
+    website: "https://linktr.ee/Envisionaries",
+    instagram: "https://www.instagram.com/envisionucsd/",
+    image: "EnV.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Triton Unmanned Aerial Systems",
-    OrgAcronym: "TUAS",
-    Links: ["https://tritonuas.com/", "https://www.instagram.com/tritonuas/"],
-    Image: "TUAS.png",
+  {
+    name: "Eta Kappa Nu",
+    acronym: "HKN",
+    website: "https://hkn.ucsd.edu/",
+    instagram: "https://www.instagram.com/hkn.at.ucsd/",
+    image: "HKN.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Vertical Flight Society @ UC San Diego",
-    OrgAcronym: "VFS",
-    Links: ["https://vfsucsd.wixsite.com/vfsucsd", "https://www.instagram.com/vfs.ucsd/"],
-    Image: "VFS.jpeg",
+  {
+    name: "Gender Minorities in Bioengineering",
+    acronym: "GMBE",
+    website: "https://linktr.ee/gmbeucsd",
+    instagram: "https://www.instagram.com/gmbe.ucsd/",
+    image: "GMBE.jpeg",
+    categories: ["Bioengineering"],
   },
-];
-
-export const generalMiscOrgs: CouncilMember[] = [
-  {
-    Name: "Chinese Engineering Society",
-    OrgAcronym: "CES",
-    Links: ["https://ucsdces.com", "https://www.instagram.com/ces.at.ucsd/"],
-    Image: "CES.jpeg",
+  {
+    name: "Human Powered Submarine at UC San Diego",
+    acronym: "HPS",
+    website: "https://www.humanpoweredsubatucsd.org/",
+    instagram: "https://www.instagram.com/hpsatucsd/",
+    image: "HPS.jpeg",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Engineers Without Borders at UCSD",
-    OrgAcronym: "EWB",
-    Links: ["https://linktr.ee/ewbucsandiego", "https://www.instagram.com/ewb.at.ucsd/"],
-    Image: "EWB.png",
+  {
+    name: "Institute of Electrical and Electronics Engineers",
+    acronym: "IEEE",
+    website: "https://ieeeucsd.org/",
+    instagram: "https://www.instagram.com/ieee.at.ucsd",
+    image: "IEEE.png",
+    categories: ["Electrical"],
   },
-  {
-    Name: "EnVisionaries",
-    OrgAcronym: "EnV",
-    Links: ["https://linktr.ee/Envisionaries", "https://www.instagram.com/envisionucsd/"],
-    Image: "EnV.png",
+  {
+    name: "International Society for Pharmaceutical Engineering",
+    acronym: "ISPE",
+    website: "https://ispeucsd.weebly.com/",
+    instagram: "https://www.instagram.com/ispeucsd/",
+    image: "ISPE.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Eta Kappa Nu",
-    OrgAcronym: "HKN",
-    Links: ["https://hkn.ucsd.edu/", "https://www.instagram.com/hkn.at.ucsd/"],
-    Image: "HKN.png",
+  {
+    name: "KK6UC Amateur Radio Club at UC San Diego",
+    acronym: "KK6UC",
+    website: "https://kk6uc.ucsd.edu/",
+    instagram: "https://www.instagram.com/kk6uc/",
+    image: "KK6UC.jpeg",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Human Powered Submarine at UC San Diego",
-    OrgAcronym: "HPS",
-    Links: ["https://www.humanpoweredsubatucsd.org/", "https://www.instagram.com/hpsatucsd/"],
-    Image: "HPS.jpeg",
+  {
+    name: "NanoEngineering & Technology Society",
+    acronym: "NETS",
+    website: "https://netsucsd.weebly.com/",
+    instagram: "https://www.instagram.com/netsatucsd/",
+    image: "NETS.png",
+    categories: ["Chemical/Nano"],
   },
-  {
-    Name: "International Society for Pharmaceutical Engineering",
-    OrgAcronym: "ISPE",
-    Links: ["https://ispeucsd.weebly.com/", "https://www.instagram.com/ispeucsd/"],
-    Image: "ISPE.png",
+  {
+    name: "National Society of Black Engineers\nat UC San Diego",
+    acronym: "NSBE",
+    website: "https://nsbeatucsd.github.io/",
+    instagram: "https://www.instagram.com/nsbeatucsd/",
+    image: "NSBE.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "KK6UC Amateur Radio Club at UC San Diego",
-    OrgAcronym: "KK6UC",
-    Links: ["https://kk6uc.ucsd.edu/", "https://www.instagram.com/kk6uc/"],
-    Image: "KK6UC.jpeg",
+  {
+    name: "out in Science, Technology, Engineering and Mathematics",
+    acronym: "oSTEM",
+    website: "https://ostematucsd.com/",
+    instagram: "https://www.instagram.com/ostematucsd/",
+    image: "oSTEM.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "National Society of Black Engineers\nat UC San Diego",
-    OrgAcronym: "NSBE",
-    Links: ["https://nsbeatucsd.github.io/", "https://www.instagram.com/nsbeatucsd/"],
-    Image: "NSBE.png",
+  {
+    name: "Project in a Box",
+    acronym: "PiB",
+    website: "https://sites.google.com/ucsd.edu/projectinabox/home/",
+    instagram: "https://www.instagram.com/pibucsd/",
+    image: "PiB.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "out in Science, Technology, Engineering and Mathematics",
-    OrgAcronym: "oSTEM",
-    Links: ["https://ostematucsd.com/", "https://www.instagram.com/ostematucsd/"],
-    Image: "oSTEM.png",
+  {
+    name: "Rocket Propulsion Laboratory",
+    acronym: "RPL",
+    website: "https://www.rocketproplab.org/",
+    instagram: "https://www.instagram.com/rplatucsd/",
+    image: "RPL.png",
+    categories: ["Mechanical"],
   },
-  {
-    Name: "Project in a Box",
-    OrgAcronym: "PiB",
-    Links: ["https://sites.google.com/ucsd.edu/projectinabox/home/", "https://www.instagram.com/pibucsd/"],
-    Image: "PiB.png",
+  {
+    name: "Society of Asian Scientists and Engineers",
+    acronym: "SASE",
+    website: "https://saseatucsd.weebly.com/about-us.html",
+    instagram: "https://www.instagram.com/saseatucsd/",
+    image: "SASE.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Society of Asian Scientists and Engineers",
-    OrgAcronym: "SASE",
-    Links: ["https://saseatucsd.weebly.com/about-us.html", "https://www.instagram.com/saseatucsd/"],
-    Image: "SASE.png",
+  {
+    name: "Society of Automotive Engineers at UC San Diego",
+    acronym: "SAE",
+    website: "https://sae.eng.ucsd.edu/",
+    instagram: "https://www.instagram.com/tritonracing/",
+    image: "SAE.png",
+    categories: ["Mechanical"],
   },
-  {
-    Name: "Society of Women Engineers",
-    OrgAcronym: "SWE",
-    Links: ["https://swe-ucsd.netlify.app/", "https://www.instagram.com/swe.atucsd/"],
-    Image: "SWE.png",
+  {
+    name: "Society of Civil and Structural Engineers",
+    acronym: "SCSE",
+    website: "https://www.ucsdscse.com/",
+    instagram: "https://www.instagram.com/scse.ucsd/",
+    image: "SCSE.png",
+    categories: ["Structural"],
   },
-  {
-    Name: "Student Foundation Investment Committee UCSD",
-    OrgAcronym: "SFIC",
-    Links: ["https://ucsdsfic.weebly.com/about.html", "https://www.instagram.com/sfic_ucsd/"],
-    Image: "SFIC.jpeg",
+  {
+    name: "Society of Hispanic Professional Engineers at UC San Diego",
+    acronym: "SHPE",
+    website: "https://sites.google.com/view/shpeucsd/home",
+    instagram: "https://www.instagram.com/shpeatucsd/",
+    image: "SHPE.png",
+    categories: [],
   },
-
-  {
-    Name: "Tau Beta Pi",
-    OrgAcronym: "TBP",
-    Links: ["https://tbp.ucsd.edu/home", "https://www.instagram.com/tbp.atucsd/"],
-    Image: "TBP.png",
+  {
+    name: "Society of Women Engineers",
+    acronym: "SWE",
+    website: "https://swe-ucsd.netlify.app/",
+    instagram: "https://www.instagram.com/swe.atucsd/",
+    image: "SWE.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Triangle",
-    OrgAcronym: "Triangle",
-    Links: ["https://linktr.ee/UCSDTriangle", "https://www.instagram.com/triangle_ucsd/"],
-    Image: "Triangle.png",
+  {
+    name: "Student Foundation Investment Committee UCSD",
+    acronym: "SFIC",
+    website: "https://ucsdsfic.weebly.com/about.html",
+    instagram: "https://www.instagram.com/sfic_ucsd/",
+    image: "SFIC.jpeg",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    Name: "Triton NeuroTech",
-    OrgAcronym: "TNT",
-    Links: ["https://sites.google.com/ucsd.edu/triton-neurotech/", "https://www.instagram.com/tritonneurotech/"],
-    Image: "TNT.jpeg",
+  {
+    name: "Students for the Exploration and Development of Space",
+    acronym: "SEDS",
+    website: "https://www.sedsucsd.org/",
+    instagram: "https://www.instagram.com/seds_ucsd/",
+    image: "SEDS.jpeg",
+    categories: [],
   },
-  {
-    Name: "Yonder Deep",
-    OrgAcronym: "Yonder Deep",
-    Links: ["https://yonder-deep.github.io/Website/index.html", "https://www.instagram.com/yonderdeep/"],
-    Image: "Yonder-Deep.jpeg",
+  {
+    name: "Tau Beta Pi",
+    acronym: "TBP",
+    website: "https://tbp.ucsd.edu/home",
+    instagram: "https://www.instagram.com/tbp.atucsd/",
+    image: "TBP.png",
+    categories: ["Interdisciplinary/General"],
   },
-];
-
-export const roboticsOrgs = [
-  {
-    Name: "Triton Droids",
-    OrgAcronym: "Triton Droids",
-    Links: ["https://www.tritondroids.com/", "https://www.instagram.com/tritondroids/"],
-    Image: "Triton-Droids.jpeg",
+  {
+    name: "Triangle",
+    acronym: "Triangle",
+    website: "https://linktr.ee/UCSDTriangle",
+    instagram: "https://www.instagram.com/triangle_ucsd/",
+    image: "Triangle.png",
+    categories: ["Interdisciplinary/General"],
   },
-  {
-    // Have an instagram link but website does not work
-    Name: "Triton Robosub",
-    OrgAcronym: "RBSB",
-    Links: ["https://robosub.org/programs/2025/", "https://www.instagram.com/tritonrobosub/"],
-    Image: "RBSB.png",
+  {
+    name: "Triton AI",
+    acronym: "Triton AI",
+    website: "https://triton-ai.eng.ucsd.edu/",
+    instagram: "https://www.instagram.com/triton.ai/",
+    image: "Triton-AI.jpeg",
+    categories: ["Computer"],
   },
-  {
-    Name: "Triton Robotics",
-    OrgAcronym: "TR",
-    Links: ["https://tritonrobotics.org/", "https://www.instagram.com/tritonrobotics/"],
-    Image: "TR.png",
+  {
+    name: "Triton BAJA",
+    acronym: "Triton BAJA",
+    website: "https://triton-baja.github.io/triton-baja-website/",
+    instagram: "https://www.instagram.com/tritonbaja/",
+    image: "Triton-BAJA.png",
+    categories: ["Mechanical"],
   },
-  {
-    Name: "Yonder Dynamics",
-    OrgAcronym: "YNDR",
-    Links: ["https://yonderdynamics.org/", "https://www.instagram.com/yonderdynamics/"],
-    Image: "YNDR.jpeg",
+  {
+    name: "Triton Droids",
+    acronym: "Triton Droids",
+    website: "https://www.tritondroids.com/",
+    instagram: "https://www.instagram.com/tritondroids/",
+    image: "Triton-Droids.jpeg",
+    categories: ["Robotics"],
+  },
+  {
+    name: "Triton NeuroTech",
+    acronym: "TNT",
+    website: "https://sites.google.com/ucsd.edu/triton-neurotech/",
+    instagram: "https://www.instagram.com/tritonneurotech/",
+    image: "TNT.jpeg",
+    categories: ["Interdisciplinary/General"],
+  },
+  {
+    name: "Triton Quantitative Trading",
+    acronym: "TQT",
+    website: "https://tquantt.com/",
+    instagram: "https://www.instagram.com/tqt_at_ucsandiego/",
+    image: "TQT.jpeg",
+    categories: ["Computer"],
+  },
+  {
+    name: "Triton Racing",
+    acronym: "Triton Racing",
+    website: "https://sae.eng.ucsd.edu/",
+    instagram: "https://www.instagram.com/tritonracing/",
+    image: "Triton-Racing.png",
+    categories: ["Mechanical"],
+  },
+  {
+    // Has an Instagram link; official website is inactive so we link to the competition page.
+    name: "Triton Robosub",
+    acronym: "RBSB",
+    website: "https://robosub.org/programs/2025/",
+    instagram: "https://www.instagram.com/tritonrobosub/",
+    image: "RBSB.png",
+    categories: ["Robotics"],
+  },
+  {
+    name: "Triton Robotics",
+    acronym: "TR",
+    website: "https://tritonrobotics.org/",
+    instagram: "https://www.instagram.com/tritonrobotics/",
+    image: "TR.png",
+    categories: ["Robotics"],
+  },
+  {
+    name: "Triton Software Engineering",
+    acronym: "TSE",
+    website: "https://tritonse.github.io/",
+    instagram: "https://www.instagram.com/ucsd_tse/",
+    image: "TSE.png",
+    categories: ["Computer"],
+  },
+  {
+    name: "Triton Solar Car",
+    acronym: "TSC",
+    website: "https://ucsdsolarcar.org/",
+    instagram: "https://www.instagram.com/tritonsolarcar/",
+    image: "TSC.png",
+    categories: ["Mechanical"],
+  },
+  {
+    name: "Triton Unmanned Aerial Systems",
+    acronym: "TUAS",
+    website: "https://tritonuas.com/",
+    instagram: "https://www.instagram.com/tritonuas/",
+    image: "TUAS.png",
+    categories: [],
+  },
+  {
+    name: "Vertical Flight Society @ UC San Diego",
+    acronym: "VFS",
+    website: "https://vfsucsd.wixsite.com/vfsucsd",
+    instagram: "https://www.instagram.com/vfs.ucsd/",
+    image: "VFS.jpeg",
+    categories: [],
+  },
+  {
+    name: "Women in Computing",
+    acronym: "WIC",
+    website: "https://ucsdwic.github.io/",
+    instagram: "https://www.instagram.com/wicatucsd/",
+    image: "WIC.jpeg",
+    categories: ["Computer"],
+  },
+  {
+    name: "Yonder Deep",
+    acronym: "Yonder Deep",
+    website: "https://yonder-deep.github.io/Website/index.html",
+    instagram: "https://www.instagram.com/yonderdeep/",
+    image: "Yonder-Deep.jpeg",
+    categories: ["Interdisciplinary/General"],
+  },
+  {
+    name: "Yonder Dynamics",
+    acronym: "YNDR",
+    website: "https://yonderdynamics.org/",
+    instagram: "https://www.instagram.com/yonderdynamics/",
+    image: "YNDR.jpeg",
+    categories: ["Robotics"],
   },
 ];

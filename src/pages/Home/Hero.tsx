@@ -1,10 +1,9 @@
-import { useState, type RefObject } from "react";
+import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import EventPoster from "../../components/events/EventPoster";
 import { BUTTON, CONTAINER, TEXT_LINK } from "../../components/ui";
-import { PHOTOS, PHOTOS_SMALL } from "../../data/home";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useHeroEntrance } from "../../hooks/useHeroEntrance";
 import { useSlideshow } from "../../hooks/useSlideshow";
 import type { SiteEvent } from "../../utils/events";
 
@@ -32,8 +31,6 @@ const POSTER_SPOT = [
   "-right-[3%] top-[7%] rotate-[6deg] sm:-right-[4%]",
 ];
 
-let entered = false; // the entrance has played: coming back to the homepage shows it at rest
-
 /**
  * One of the two event posters on the hero photo: a tilted card with a paper frame, linking to the event on
  * the portal. Its "View event" label is always visible, so it reads as a link without pointing at it.
@@ -56,18 +53,25 @@ function PosterCard({ event, spot }: { event: SiteEvent; spot: string }) {
 
 /**
  * The top of the homepage: the big TESC wordmark (the page's h1), one sentence, the main buttons, and a
- * photo slideshow with up to two event posters on it. `posters` are the events to show there (none while
- * the events are still loading). `waiting` is true while the intro screen covers the page: the entrance starts
- * when it ends. `frameRef` is the photo's box, which the intro's window grows into.
+ * photo slideshow with up to two event posters on it. `photos` are the slideshow images for the current
+ * screen width. `posters` are the events to show there (none while the events are still loading). `waiting`
+ * is true while the intro screen covers the page: the entrance starts when it ends. `frameRef` is the
+ * photo's box, which the intro's window grows into.
  */
-export default function Hero({ posters, waiting, frameRef }: { posters: SiteEvent[]; waiting: boolean; frameRef: RefObject<HTMLDivElement> }) {
-  // phones get the 800px copies of the photos
-  const small = useMediaQuery("(max-width: 640px)");
+export default function Hero({
+  photos,
+  posters,
+  waiting,
+  frameRef,
+}: {
+  photos: string[];
+  posters: SiteEvent[];
+  waiting: boolean;
+  frameRef: RefObject<HTMLDivElement>;
+}) {
   // Only the first photo is in the page at the start; the hook downloads each later one in the background.
-  const { current, previous } = useSlideshow(small ? PHOTOS_SMALL : PHOTOS, PHOTO_TURN);
-  // `animate` is decided once, the first time the hero is drawn without the intro in front of it
-  const [animate] = useState(() => !entered);
-  if (!waiting) entered = true;
+  const { current, previous } = useSlideshow(photos, PHOTO_TURN);
+  const animate = useHeroEntrance(waiting);
 
   /** The classes that make a part of the hero rise in. While the intro covers the page the part waits, hidden. */
   function rise(step: number) {
@@ -140,7 +144,7 @@ export default function Hero({ posters, waiting, frameRef }: { posters: SiteEven
           />
         </div>
         {posters.slice(0, 2).map((event, i) => (
-          <PosterCard key={event.id ?? event.link} event={event} spot={`${POSTER_SPOT[i]} ${rise(4)}`} />
+          <PosterCard key={event.id} event={event} spot={`${POSTER_SPOT[i]} ${rise(4)}`} />
         ))}
       </div>
     </section>

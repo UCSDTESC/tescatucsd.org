@@ -7,7 +7,9 @@ import {
   OTHER_FUNDING_RESOURCES,
   TRAVEL_FUND_APPLICATION,
   TRAVEL_FUND_EMAIL,
+  TRAVEL_FUND_FORM_URL,
   TRAVEL_FUND_POLICIES,
+  TRAVEL_FUND_SECTIONS,
   TRAVEL_FUND_SUMMARY,
   TRAVEL_FUND_TIMELINE,
 } from "../../data/travelFund";
@@ -22,7 +24,11 @@ function Apply() {
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="text-[15px] leading-relaxed text-mute">Sign in to your UCSD email address to access the form below.</p>
-      <ApplyButton />
+      <ApplyButton
+        href={TRAVEL_FUND_FORM_URL}
+        label="Apply: Student Travel Funds (Google Form)"
+        ariaLabel="Open Student Travel Funds application form"
+      />
     </div>
   );
 }
@@ -51,7 +57,7 @@ function Rail() {
 export default function TravelFund() {
   return (
     <FundSection id="travel-fund" title="Student Travel Fund" rail={<Rail />}>
-      <FundPart id="about-travel-fund" title="About the Student Travel Fund">
+      <FundPart {...TRAVEL_FUND_SECTIONS.about}>
         <p className={`${PARAGRAPH} mt-4`}>
           The Student Travel Fund is a financial resource providing support for Jacobs School of Engineering undergraduate students to
           attend conferences and competitions. It covers travel expenses like transportation and hotel costs, as well as conference or
@@ -62,7 +68,7 @@ export default function TravelFund() {
         </p>
       </FundPart>
 
-      <FundPart id="timeline" title="Application & Review Timeline">
+      <FundPart {...TRAVEL_FUND_SECTIONS.timeline}>
         <ol className={`${NUMBER_LIST} mt-5`}>
           {TRAVEL_FUND_TIMELINE.map((step, index) => (
             <li key={index}>
@@ -80,7 +86,7 @@ export default function TravelFund() {
         </p>
       </FundPart>
 
-      <FundPart id="policies" title="Important Reimbursement Policies">
+      <FundPart {...TRAVEL_FUND_SECTIONS.policies}>
         <div className={`${NOTE_BOX} mt-5`}>
           <ul className={BULLET_LIST}>
             {TRAVEL_FUND_POLICIES.map((policy, index) => (
@@ -92,7 +98,7 @@ export default function TravelFund() {
         </div>
       </FundPart>
 
-      <FundPart id="documentation" title="Required Business Travel Documentation">
+      <FundPart {...TRAVEL_FUND_SECTIONS.documentation}>
         <p className={`${PARAGRAPH} mt-5`}>
           For the Dean&apos;s Office Financial Operations team to document your travel as business-related travel, please complete the{" "}
           <TextLink href={BUSINESS_TRAVEL_FORM_URL}>Student Certification for Business Travel form</TextLink> and include a public
@@ -112,7 +118,7 @@ export default function TravelFund() {
         </p>
       </FundPart>
 
-      <FundPart id="application" title="Application Overview">
+      <FundPart {...TRAVEL_FUND_SECTIONS.application}>
         <p className={`${PARAGRAPH} mt-5`}>
           Below is a draft of the application sections and questions. Use the Google Form linked at the bottom to submit an application.
         </p>
@@ -133,7 +139,7 @@ export default function TravelFund() {
         </div>
       </FundPart>
 
-      <FundPart id="other-funding" title="Other Funding Resources">
+      <FundPart {...TRAVEL_FUND_SECTIONS.otherFunding}>
         <ul className={`${BULLET_LIST} mt-5`}>
           {OTHER_FUNDING_RESOURCES.map((resource) => (
             <li key={resource.href}>

@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -12,6 +12,29 @@ const ROUTE_CHUNKS: Record<string, string> = {
   "/accomplishments": "Organizations",
   "/funding": "Funding",
 };
+
+/**
+ * Preconnects to the configured Supabase origin on Home and Events only (derived from VITE_SUPABASE_URL
+ * in .env so the domain is never hardcoded in index.html).
+ */
+function supabasePreconnect(supabaseUrl: string | undefined): Plugin {
+  let origin = "";
+  if (supabaseUrl) {
+    try {
+      origin = new URL(supabaseUrl.trim()).origin;
+    } catch {
+      origin = "";
+    }
+  }
+  return {
+    name: "supabase-preconnect",
+    transformIndexHtml(html) {
+      if (!origin) return html;
+      const script = `<script>(function(){var p=location.pathname.replace(/\\/+$/,"")||"/";if(p==="/"||p==="/index.html"||p==="/events"){var l=document.createElement("link");l.rel="preconnect";l.href=${JSON.stringify(origin)};l.crossOrigin="";document.head.appendChild(l);}})();</script>`;
+      return html.replace("</head>", `    ${script}\n  </head>`);
+    },
+  };
+}
 
 /**
  * Injects a tiny inline script into the built index.html that adds <link rel="modulepreload"> for the
@@ -48,15 +71,18 @@ function routeModulePreload(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), routeModulePreload()],
-  base: "/", // Ensures proper routing for relative paths
-  build: {
-    rollupOptions: {
-      output: {
-        // Merge tiny <4 KB shared micro-chunks (e.g. TextLink, RichText) to avoid extra HTTP requests.
-        experimentalMinChunkSize: 4000,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  return {
+    plugins: [react(), tailwindcss(), supabasePreconnect(env.VITE_SUPABASE_URL), routeModulePreload()],
+    base: "/", // Ensures proper routing for relative paths
+    build: {
+      rollupOptions: {
+        output: {
+          // Merge tiny <4 KB shared micro-chunks (e.g. TextLink, RichText) to avoid extra HTTP requests.
+          experimentalMinChunkSize: 4000,
+        },
       },
     },
-  },
+  };
 });

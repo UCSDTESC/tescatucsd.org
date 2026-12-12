@@ -1,26 +1,40 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { prefersReducedMotion } from "../utils/motion";
+import { useLockPageScroll } from "./useLockPageScroll";
 
 const SEEN_KEY = "tesc-intro-seen";
 /** How long each picture of the intro stays, in milliseconds. */
 const CUT = 170;
 /** The intro window's size for each cut, in px (width, height). The last cut uses the first one. */
-const SHAPES = [[300, 375], [340, 255], [260, 260], [360, 240], [240, 320]];
+const SHAPES = [
+  [300, 375],
+  [340, 255],
+  [260, 260],
+  [360, 240],
+  [240, 320],
+];
 
-let played = false; // also stops a replay when the visitor leaves the homepage and comes back
+let played = false; // stops a replay when the visitor leaves the homepage and comes back
 
 /**
  * The intro plays once per browser tab, and only when motion is welcome. sessionStorage belongs to one tab:
  * it survives a refresh but starts empty in a new tab. Add ?intro to the address to see it again.
  */
 function shouldPlay() {
-  if (played || prefersReducedMotion()) return false;
+  if (prefersReducedMotion()) return false;
   if (/[?&]intro\b/.test(window.location.search)) return true;
+  if (played) return false;
   try {
     return sessionStorage.getItem(SEEN_KEY) !== "1";
   } catch {
     return true; // browser storage is blocked
   }
+}
+
+/** Slight tilt in degrees for cut `k`; the final cut straightens to 0 before growing into the hero frame. */
+function angleFor(k: number, total: number) {
+  if (k === total - 1) return 0;
+  return (k % 2 ? 1 : -1) * (1.5 + (k % 3));
 }
 
 /**
@@ -34,6 +48,8 @@ function shouldPlay() {
  */
 export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject<HTMLElement | null>) {
   const [playing, setPlaying] = useState(shouldPlay);
+  // keep the page behind from scrolling while the intro covers the screen
+  useLockPageScroll(playing);
 
   useLayoutEffect(() => {
     const cover = screen.current;
@@ -46,11 +62,9 @@ export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject
     const running: Animation[] = [];
     let cancelled = false;
     window.scrollTo(0, 0);
-    document.body.style.overflow = "hidden"; // the page behind does not scroll during the intro
 
     function finish() {
       played = true;
-      document.body.style.overflow = "";
       try {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {
@@ -89,27 +103,23 @@ export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject
       };
     }
 
-    // Apply the starting small-window frame immediately before first paint so the cover never flashes full-size.
-    const initialFit = Math.min(1, window.innerWidth / 440);
-    let lastFrame = cutFrame(SHAPES[0][0] * initialFit, SHAPES[0][1] * initialFit, 0);
-    if (hasBox) {
-      win.style.transform = lastFrame.transform;
-      win.style.clipPath = lastFrame.clipPath;
-    }
+    let lastFrame = cutFrame(SHAPES[0][0], SHAPES[0][1], 0);
 
-    /** Shows picture number `k` and gives the window that cut's shape, slightly off-center and tilted. */
+    /** Shows picture number `k` and gives the window that cut's shape, slightly tilted. */
     function cutTo(k: number) {
       const last = k === pictures.length - 1;
       const fit = Math.min(1, window.innerWidth / 440); // on a phone the window shrinks to stay inside the screen
       const [width, height] = last ? SHAPES[0] : SHAPES[k % SHAPES.length];
-      const deg = last ? 0 : (k % 2 ? 1 : -1) * (1.5 + (k % 3));
       pictures.forEach((picture, i) => (picture.style.visibility = i === k ? "visible" : "hidden"));
       if (hasBox) {
-        lastFrame = cutFrame(width * fit, height * fit, deg);
+        lastFrame = cutFrame(width * fit, height * fit, angleFor(k, pictures.length));
         win!.style.transform = lastFrame.transform;
         win!.style.clipPath = lastFrame.clipPath;
       }
     }
+
+    // Apply cut 0 immediately before first paint so the cover never flashes full-size or snaps its angle.
+    cutTo(0);
 
     /** The window grows until it covers the hero photo exactly (the same picture), then everything fades away. */
     function grow() {
@@ -144,7 +154,9 @@ export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject
     ]);
     ready.then(() => {
       if (cancelled) return;
-      pictures.forEach((_, k) => timers.push(window.setTimeout(() => cutTo(k), k * CUT)));
+      for (let k = 1; k < pictures.length; k += 1) {
+        timers.push(window.setTimeout(() => cutTo(k), k * CUT));
+      }
       timers.push(window.setTimeout(grow, pictures.length * CUT + 250));
     });
 
@@ -152,7 +164,6 @@ export function useIntro(screen: RefObject<HTMLElement | null>, frame: RefObject
       cancelled = true;
       timers.forEach((timer) => window.clearTimeout(timer));
       running.forEach((animation) => animation.cancel());
-      document.body.style.overflow = "";
     };
   }, [playing, screen, frame]);
 

@@ -1,33 +1,53 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
-const NAV_BAR_HEIGHT = 72; // the pinned nav bar (SiteNav.tsx) covers this much of the top of the window
-const TRIES = 20; // a page is downloaded when it is opened, so the #hash element can appear a little later
+const TRIES = 20; // a lazy page is downloaded when opened, so the #hash element can appear a little later
 const WAIT_MS = 50;
 
+function decodeHash(hash: string) {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return hash.slice(1);
+  }
+}
+
 /**
- * When the visitor opens another page of the site, start at its top. If the address ends in a #hash
- * (for example /funding#travel), scroll to the element with that id instead.
- * Back and Forward are left alone: the browser puts the reader back where they were.
- * A change of only the ?query (for example the organization picked on the Organizations page) is not
- * another page, so the reader stays where they are.
+ * Keeps page scroll predictable across route changes and direct #hash links:
+ *  - Opening another page starts at its top (or scrolls to its #hash target once the lazy page mounts).
+ *  - Opening a URL with a #hash directly (first load) also scrolls to that element once mounted.
+ *  - Back and Forward are left alone so the browser puts the reader back where they were.
+ *  - Changing only the ?query (such as picking a logo on Member Organizations) leaves scroll untouched.
  */
 export function useScrollToTopOnNavigate() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const type = useNavigationType(); // "POP" means Back, Forward, or the first load
+  const nav = useRef({ type, key });
+  nav.current = { type, key };
+  // Matches only the initial visit (stays StrictMode-safe; clears as soon as the visitor navigates away).
+  const initialKey = useRef<string | null>(key);
 
   useEffect(() => {
-    if (type === "POP") return;
-    window.scrollTo(0, 0);
-    if (!hash) return;
+    const isFirstLoad = initialKey.current !== null && nav.current.key === initialKey.current;
+    if (!isFirstLoad) initialKey.current = null;
+
+    if (nav.current.type === "POP") {
+      if (!isFirstLoad || !hash) return;
+    } else {
+      window.scrollTo(0, 0);
+      if (!hash) return;
+    }
+
+    const id = decodeHash(hash);
+    if (!id) return;
 
     let triesLeft = TRIES;
     let timer = 0;
     function goToHash() {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      const target = document.getElementById(id);
       if (target) {
-        // stop a little above the element, so the nav bar does not cover it
-        window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - NAV_BAR_HEIGHT - 16);
+        // Respects each section's scroll-mt-* offset so the pinned nav bar never covers it.
+        target.scrollIntoView();
         return;
       }
       triesLeft -= 1;
@@ -35,8 +55,5 @@ export function useScrollToTopOnNavigate() {
     }
     goToHash();
     return () => window.clearTimeout(timer);
-    // `type` is read above but left out of the list below on purpose: it also changes when only the ?query
-    // changes, and that must not send the reader back to the top.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, hash]);
 }

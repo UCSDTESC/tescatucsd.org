@@ -1,10 +1,12 @@
 // Every link in the nav bar, the phone menu and the footer, in one place.
 // `to` is a page of this site; `href` is another website.
 
-export type SiteLink = { label: string; to?: string; href?: string };
+export type InternalLink = { label: string; to: string };
+export type ExternalLink = { label: string; href: string };
+export type SiteLink = InternalLink | ExternalLink;
 
 /** The nav bar on wide screens, and the first (big) links of the phone menu. Each one is a page of this site. */
-export const MAIN_LINKS: SiteLink[] = [
+export const MAIN_LINKS: InternalLink[] = [
   { label: "Board", to: "/about-us" },
   { label: "Events", to: "/events" },
   { label: "Organizations", to: "/council-members" },
@@ -24,7 +26,7 @@ export const DISCORD_URL = "https://discord.gg/pgEEa8GJYV";
 export const JOIN_URL = "https://tesc.typeform.com/to/hlC07HII";
 
 /** Smaller links under the main ones in the phone menu. */
-export const MORE_LINKS: SiteLink[] = [
+export const MORE_LINKS: ExternalLink[] = [
   { label: "Join TESC", href: JOIN_URL },
   { label: "DECAF", href: "https://decafatucsd.com/" },
   { label: "Engineers on the Green", href: "https://eotgatucsd.com/" },
@@ -32,22 +34,6 @@ export const MORE_LINKS: SiteLink[] = [
 
 /** The footer's two link columns: the pages of this site, then everything that opens somewhere else. */
 export const FOOTER_COLUMNS: { title: string; links: SiteLink[] }[] = [
-  {
-    title: "On this site",
-    links: [
-      { label: "Board", to: "/about-us" },
-      { label: "Events", to: "/events" },
-      { label: "Organizations", to: "/council-members" },
-      { label: "Funding", to: "/funding" },
-    ],
-  },
-  {
-    title: "Elsewhere",
-    links: [
-      { label: "TESC portal", href: PORTAL_URL },
-      { label: "Join TESC", href: JOIN_URL },
-      { label: "DECAF", href: "https://decafatucsd.com/" },
-      { label: "Engineers on the Green", href: "https://eotgatucsd.com/" },
-    ],
-  },
+  { title: "On this site", links: MAIN_LINKS },
+  { title: "Elsewhere", links: [{ label: "TESC portal", href: PORTAL_URL }, ...MORE_LINKS] },
 ];

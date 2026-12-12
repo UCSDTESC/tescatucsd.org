@@ -1,17 +1,26 @@
 import { BUTTON } from "../../components/ui";
-import { TRAVEL_FUND_FORM_URL } from "../../data/travelFund";
 
-/** The button that opens the Student Travel Fund application (a Google Form) in a new tab. The page shows it twice. */
-export default function ApplyButton() {
+/** A solid button that opens a fund's Google Form application in a new tab. */
+export default function ApplyButton({
+  href,
+  label,
+  ariaLabel,
+  className = "",
+}: {
+  href: string;
+  label: string;
+  ariaLabel?: string;
+  className?: string;
+}) {
   return (
     <a
-      href={TRAVEL_FUND_FORM_URL}
+      href={href}
       target="_blank"
       rel="noreferrer"
-      className={`${BUTTON.solid} text-center leading-snug max-sm:px-5 max-sm:text-[15px]`}
-      aria-label="Open Student Travel Funds application form"
+      className={`${BUTTON.solid} text-center leading-snug max-sm:px-5 max-sm:text-[15px] ${className}`}
+      aria-label={ariaLabel}
     >
-      Apply: Student Travel Funds (Google Form)
+      {label}
     </a>
   );
 }

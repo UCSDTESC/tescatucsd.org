@@ -1,8 +1,8 @@
 // Lists used only by the homepage, kept separate from src/data/content.ts so the homepage does not
-// download the Organizations page's department lists or all 2025 club write-ups.
+// download the Organizations page's 2025 club write-ups.
 import { MEMBER_PLACEHOLDER } from "../utils/images";
-import { committeeLeadsData, pvpData } from "./members";
-import { allCouncilMembers } from "./organizations";
+import { COMMITTEES, LEADERSHIP, type BoardMember } from "./members";
+import { ORGANIZATIONS } from "./organizations";
 import { featuredRank, fileBase, HOME_ASSETS, toOrgTile } from "./orgLogos";
 import { partners } from "./partners";
 
@@ -21,8 +21,8 @@ export const PHOTOS_SMALL = PHOTO_NAMES.map((name) => `${HOME_ASSETS}/montage/${
 /* ---------- homepage member organization sample ---------- */
 
 /** First 15 organizations (featured first) for the homepage grid. */
-export const HOME_ORGS = [...allCouncilMembers]
-  .sort((a, b) => featuredRank(a.OrgAcronym) - featuredRank(b.OrgAcronym))
+export const HOME_ORGS = [...ORGANIZATIONS]
+  .sort((a, b) => featuredRank(a.acronym) - featuredRank(b.acronym))
   .slice(0, 15)
   .map(toOrgTile);
 
@@ -46,11 +46,23 @@ export const PARTNERS = partners.map((s) => ({
 
 // The tilt of each portrait in the fan, in degrees, left to right. The number of angles is the number of portraits.
 const FAN_ANGLES = [-14, -11, -8, -5, -2, 2, 5, 8, 11, 14];
+// Order of committee leads in the right half of the fan; any added committee leads follow after.
+const FAN_LEAD_ORDER = ["Finance", "Council", "Tech", "Design", "Social", "ProDev", "Sponsorship"];
+
+const committeeLeads: BoardMember[] = [
+  ...FAN_LEAD_ORDER.map((name) => COMMITTEES.find((c) => c.name === name)?.lead),
+  ...COMMITTEES.filter((c) => !FAN_LEAD_ORDER.includes(c.name)).map((c) => c.lead),
+].filter((member): member is BoardMember => Boolean(member));
 
 /** The first ten board members who have a photo (presidents and vice presidents, then committee leads), with their tilt. */
-export const BOARD_FAN = [...pvpData, ...committeeLeadsData]
-  // someone can hold two roles and be in both lists: keep their first row only
-  .filter((row, i, rows) => rows.findIndex((other) => other[0] === row[0]) === i)
-  .filter((row) => Boolean(row[3]) && !row[3].includes(MEMBER_PLACEHOLDER))
+export const BOARD_FAN = [...LEADERSHIP, ...committeeLeads]
+  // someone can hold two roles and appear in both leadership and a committee: keep their first entry only
+  .filter((member, i, list) => list.findIndex((other) => other.name === member.name) === i)
+  .filter((member) => Boolean(member.image) && !member.image.includes(MEMBER_PLACEHOLDER))
   .slice(0, FAN_ANGLES.length)
-  .map((row, i) => ({ name: row[0], image: row[3], position: row[6] || "center", angle: FAN_ANGLES[i] }));
+  .map((member, i) => ({
+    name: member.name,
+    image: member.image,
+    position: member.imagePosition || "center",
+    angle: FAN_ANGLES[i],
+  }));

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { hasPoster, type Event, type SiteEvent } from "../../utils/events";
+import { hasPoster, type SiteEvent } from "../../utils/events";
 import EventFlyer from "./EventFlyer";
 
 /**
@@ -16,16 +16,16 @@ export default function EventPoster({
   nameBeside = false,
   className = "",
 }: {
-  event: Event | SiteEvent;
+  event: SiteEvent;
   eager?: boolean;
   fetchPriority?: "high" | "low" | "auto";
   nameBeside?: boolean;
   className?: string;
 }) {
-  // becomes true if the portal's picture is missing or broken
-  const [broken, setBroken] = useState(false);
+  // remember which image URL failed, so a different event image still gets a chance to load
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
-  if (broken || !hasPoster(event.image)) {
+  if (brokenSrc === event.image || !hasPoster(event.image)) {
     return <EventFlyer name={event.name} date={event.date} nameBeside={nameBeside} className={className} />;
   }
   return (
@@ -35,7 +35,7 @@ export default function EventPoster({
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       {...(fetchPriority ? { fetchpriority: fetchPriority } : {})}
-      onError={() => setBroken(true)}
+      onError={() => setBrokenSrc(event.image)}
       className={`block aspect-[4/5] w-full rounded-sm bg-skel object-cover ${className}`}
     />
   );

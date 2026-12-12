@@ -1,40 +1,13 @@
-import { pvpData, committeeLeadsData, social, tech, design, marketing, council, sponsorship, prodev } from "../../data/members";
+import { COMMITTEES, LEADERSHIP } from "../../data/members";
 import JoinPanel from "./JoinPanel";
 import MemberCard from "./MemberCard";
 
-/** A member row from src/data/members.ts: [name, role, major, image, linkedIn?, email?, imagePosition?, imageFit?] */
-type Row = string[];
-
-/**
- * The committees, in the order they are shown. From 1024px up the teams are laid out like words in a line,
- * seven cards to a row, so this order is chosen to fill the rows: a large team, then small ones beside it.
- * A committee with an empty list still shows its lead.
- */
-const COMMITTEES: { name: string; members: Row[] }[] = [
-  { name: "Tech", members: tech },
-  { name: "Social", members: social },
-  { name: "Council", members: council },
-  { name: "Finance", members: [] },
-  { name: "Sponsorship", members: sponsorship },
-  { name: "Design", members: design },
-  { name: "ProDev", members: prodev },
-  { name: "Marketing", members: marketing },
-];
-
-/** A committee's members with its lead first. The lead is found by role ("Tech Lead", "Prodev Lead", ...). */
-function withLead(committee: string, members: Row[]) {
-  const lead = committeeLeadsData.find((member) => member[1].toLowerCase().startsWith(committee.toLowerCase()));
-  // some leads are also written in their committee's own list: they are not shown twice
-  const others = members.filter((member) => member[0] !== lead?.[0]);
-  return lead ? [lead, ...others] : others;
-}
-
 /** The committees that have at least one person, each with its lead first. The board is fixed data, so this is worked out once. */
 const GROUPS = COMMITTEES.map((committee) => {
-  const rows = withLead(committee.name, committee.members);
+  const members = committee.lead ? [committee.lead, ...committee.members] : committee.members;
   // "Tech committee"; a team of one gets the short title ("Finance"), which fits above a single card
-  return { title: rows.length > 1 ? `${committee.name} committee` : committee.name, rows };
-}).filter((group) => group.rows.length > 0);
+  return { title: members.length > 1 ? `${committee.name} committee` : committee.name, members };
+}).filter((group) => group.members.length > 0);
 
 // A team: a dark blue line, the team's name, then its members' cards.
 const TEAM = "mt-10 border-t-2 border-ink pt-3 lg:mt-12";
@@ -62,8 +35,8 @@ export default function BoardList() {
           Presidents and vice presidents
         </h2>
         <ul className={CARDS}>
-          {pvpData.map((row, i) => (
-            <MemberCard key={row[0]} row={row} index={i} large />
+          {LEADERSHIP.map((member, i) => (
+            <MemberCard key={member.name} member={member} index={i} large />
           ))}
         </ul>
       </section>
@@ -74,8 +47,8 @@ export default function BoardList() {
             {group.title}
           </h2>
           <ul className={CARDS}>
-            {group.rows.map((row, i) => (
-              <MemberCard key={row[0]} row={row} index={i} />
+            {group.members.map((member, i) => (
+              <MemberCard key={member.name} member={member} index={i} />
             ))}
           </ul>
         </section>

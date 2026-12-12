@@ -11,12 +11,11 @@ const BUTTON_BASE =
   // an arrow icon inside a button moves a little to the right when the button is pointed at
   "[&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:translate-x-1 motion-reduce:[&_svg]:transition-none";
 
-/** Buttons. `solid` and `line` are for the page; `onDark` and `lineOnDark` are for the navy and charcoal bands. */
+/** Buttons. `solid` and `line` are for the page; `onDark` is for navy bands. */
 export const BUTTON = {
   solid: `${BUTTON_BASE} border-ink bg-ink text-on-ink hover:border-ink-deep hover:bg-ink-deep`,
   line: `${BUTTON_BASE} border-ink text-ink hover:bg-ink hover:text-on-ink`,
   onDark: `${BUTTON_BASE} border-white bg-white text-navy hover:border-turquoise hover:bg-turquoise`,
-  lineOnDark: `${BUTTON_BASE} border-white/70 text-white hover:border-turquoise hover:bg-turquoise hover:text-navy-deep`,
 };
 
 /** A text link inside a paragraph: underlined, darker when pointed at. */

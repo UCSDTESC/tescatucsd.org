@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Event } from "../utils/events";
+import { splitAndOrderEvents, type RawEvent } from "../utils/events";
 
 // The events live in the TESC portal's database (Supabase). Its REST address and public key come from .env.
 // One plain request reads them, so the site does not download the whole Supabase library for it.
@@ -19,10 +19,15 @@ type Row = {
 };
 
 // Keep the fetched list in memory for this visit so switching between Home and Events is instant.
-let cachedEvents: Event[] | null = null;
-let pendingRequest: Promise<Event[]> | null = null;
+let cachedEvents: RawEvent[] | null = null;
+let pendingRequest: Promise<RawEvent[]> | null = null;
 
-async function fetchEvents(): Promise<Event[]> {
+function isTescOnly(orgs: Row["orgs"]) {
+  const host = Array.isArray(orgs) ? orgs.map((o) => o.name).join(", ") : (orgs?.name ?? "");
+  return host === "TESC";
+}
+
+async function fetchEvents(): Promise<RawEvent[]> {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("VITE_SUPABASE_URL or VITE_SUPABASE_API_KEY is missing from .env");
   const query = new URLSearchParams({ select: COLUMNS, deleted: "eq.false", "orgs.name": "eq.TESC" });
   const response = await fetch(`${SUPABASE_URL}/rest/v1/events?${query}`, {
@@ -30,22 +35,17 @@ async function fetchEvents(): Promise<Event[]> {
   });
   if (!response.ok) throw new Error(`The portal answered ${response.status}`);
   const rows: Row[] = await response.json();
-  return rows
-    .map((row) => ({
-      id: row.id,
-      name: row.name,
-      date: row.date,
-      location: row.location,
-      tags: [],
-      image: row.image,
-      link: PORTAL_EVENT_URL + row.id,
-      orgs: Array.isArray(row.orgs) ? row.orgs.map((o) => o.name).join(", ") : (row.orgs?.name ?? ""),
-    }))
-    .filter((e) => e.orgs === "TESC")
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  return rows.filter((row) => isTescOnly(row.orgs)).map((row) => ({
+    id: row.id,
+    name: row.name,
+    date: row.date,
+    location: row.location,
+    image: row.image,
+    link: PORTAL_EVENT_URL + row.id,
+  }));
 }
 
-function loadEvents(): Promise<Event[]> {
+function loadEvents(): Promise<RawEvent[]> {
   if (cachedEvents) return Promise.resolve(cachedEvents);
   if (!pendingRequest) {
     pendingRequest = fetchEvents()
@@ -60,9 +60,9 @@ function loadEvents(): Promise<Event[]> {
   return pendingRequest;
 }
 
-/** TESC's own events from the portal, newest first, split into upcoming and past. */
+/** TESC's own events from the portal: upcoming (soonest first), past (newest first), and all (upcoming then past). */
 export function useSplitEvents() {
-  const [events, setEvents] = useState<Event[]>(() => cachedEvents ?? []);
+  const [events, setEvents] = useState<RawEvent[]>(() => cachedEvents ?? []);
   // true until the first answer (or error) comes back from the portal
   const [loading, setLoading] = useState(() => cachedEvents === null);
   // true when the portal could not be reached, so the page can say so instead of showing nothing
@@ -88,11 +88,6 @@ export function useSplitEvents() {
     };
   }, []);
 
-  const now = new Date();
-  return {
-    upcomingEvents: events.filter((e) => new Date(e.date) >= now),
-    pastEvents: events.filter((e) => new Date(e.date) < now),
-    loading,
-    failed,
-  };
+  const { upcoming, past, all } = splitAndOrderEvents(events);
+  return { upcoming, past, all, loading, failed };
 }
