@@ -72,3 +72,5 @@ dist-ssr
 
 # local browser-check screenshots
 .playwright-mcp/
+
+# Blender render output (the WebP copies the site uses are in public/home/render)

@@ -1,68 +1,195 @@
+/*
+ * The site's only CSS file. Everything else is styled with Tailwind classes in the components.
+ * It holds: the design tokens (@theme, with the keyframes of named animations), the dark-mode colors and a few page-wide base rules.
+ * Rules for using the tokens are in CONTRIBUTING.md.
+ */
 @import "tailwindcss";
 
-*{
-  interpolate-size: allow-keywords;
+/* Self-hosted fonts (public/fonts/): no external render-blocking request to Google Fonts. */
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lato-400.woff2") format("woff2");
 }
-:root {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/lato-700.woff2") format("woff2");
 }
+@font-face {
+  font-family: "PT Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/pt-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "PT Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/pt-sans-700.woff2") format("woff2");
+}
+/* Metric-matched fallbacks so text does not jump while the font files finish downloading. */
+@font-face {
+  font-family: "Lato Fallback";
+  src: local("Arial");
+  size-adjust: 99.71%;
+  ascent-override: 98.99%;
+  descent-override: 21.36%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "PT Sans Fallback";
+  src: local("Arial");
+  size-adjust: 93.02%;
+  ascent-override: 109.44%;
+  descent-override: 29.67%;
+  line-gap-override: 0%;
+}
+
+/* `dark:` classes apply in dark mode, which is data-theme="dark" on <html> (set in index.html, changed by src/utils/theme.ts) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
+  /* ---- colors. Only these exist: Tailwind's default palette is switched off. ---- */
   --color-*: initial;
-  --color-offWhite: #dbdada;
-  --color-white: #fff;
-  --color-navy: #1c2e4a;
-  /* OTHER navbar color: #296293 */
-  --color-lightBlue: #e6f3ff;
-  --color-lightPink: #ffe6e6;
-  --color-gray: #bbb;
-  --color-darkGray: #333;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  /* brand colors, for the blue and dark bands. Dark mode only makes them deeper. */
+  --color-navy: #11426b;
+  --color-navy-deep: #0c3152;
+  --color-charcoal: #373536;
+  /* the one accent: hover and pressed states on dark bands, the picked item, highlights. Never yellow. */
+  --color-turquoise: #7adbd1;
+  --color-turquoise-soft: #c5eee9; /* a highlight behind text on the page */
+  /* colors for things on the page itself. They swap in dark mode (the block below). */
+  --color-page: #edebe6; /* the page's background: a warm paper gray */
+  --color-soft: #f6f5f1; /* a slightly raised area */
+  --color-card: #ffffff; /* a surface on the page: the nav bar, cards */
+  --color-ink: #11426b; /* blue text, outlines and filled buttons */
+  --color-ink-deep: #0c3152; /* the same, hovered */
+  --color-on-ink: #ffffff; /* text on something filled with ink */
+  --color-text: #373536; /* body text */
+  --color-mute: #6b696a; /* secondary text */
+  --color-line: #d5d2ca; /* a divider */
+  --color-hair: rgba(17, 66, 107, 0.25); /* a thin outline */
+  --color-skel: #dddad3; /* a box standing in for an image that is still loading */
+  --color-plate: #ffffff; /* the backing behind a logo. It stays light in dark mode so dark logos can be read */
+  --color-paper: #ffffff; /* the white frame around a photo or poster */
 
-  --container-*: initial;
+  /* ---- type ---- */
+  --font-display: "PT Sans", "PT Sans Fallback", system-ui, sans-serif; /* headings */
+  --font-body: "Lato", "Lato Fallback", system-ui, sans-serif; /* everything else */
 
+  /* ---- corners: photos and posters sm, cards md or lg, buttons and chips pill ---- */
   --radius-*: initial;
-  --radius-standard: 1rem;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
 
-  --text-*: initial;
+  /* ---- shadows: none under content. `shadow-float` is only for things above the page (phone menu, chat). ---- */
+  --shadow-*: initial;
+  --shadow-float: 0 18px 40px -18px rgba(12, 49, 82, 0.35);
+
+  /* ---- motion ---- */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* the homepage hero's entrance (Hero.tsx): a letter rises from under its line; other parts fade up */
+  --animate-hero-letter: hero-letter 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-hero-rise: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes hero-letter {
+    from {
+      translate: 0 105%;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
 }
 
-@keyframes animate-in {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
+/* Dark mode: the same names, darker values. Components do not need `dark:` classes for these. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-navy: #0b2b47;
+  --color-navy-deep: #071d31;
+  --color-charcoal: #1b1a1b;
+  --color-turquoise-soft: rgba(122, 219, 209, 0.24);
+  --color-page: #05090f;
+  --color-soft: #131f2d;
+  --color-card: #0a121c;
+  --color-ink: #8fb9de;
+  --color-ink-deep: #b9d6ee;
+  --color-on-ink: #05090f;
+  --color-text: #dddad3;
+  --color-mute: #8a95a1;
+  --color-line: #1b2938;
+  --color-hair: rgba(143, 185, 222, 0.26);
+  --color-skel: #111c29;
+  --color-plate: #aeb7c2;
+  --color-paper: #9ea9b5;
+  --shadow-float: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
 }
-@keyframes soft-pulse {
-  0% {
-    opacity: 1;
+
+@layer base {
+  /* keep room for the scrollbar, so opening the phone menu never shifts the page sideways */
+  html {
+    scrollbar-gutter: stable;
+    background: var(--color-page);
   }
-  50% {
-    opacity: 0.98;
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  100% {
-    opacity: 1;
+  h1,
+  h2,
+  h3,
+  h4 {
+    /* a heading that wraps gets lines of about the same length, never one word alone on the last line */
+    text-wrap: balance;
+    font-family: var(--font-display);
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-turquoise);
+    color: #0c3152;
+  }
+  * {
+    interpolate-size: allow-keywords;
   }
 }
 
-@keyframes slide-animate-in {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
+/* Changing mode: the new colors spread out in a circle from the switch (src/utils/theme.ts draws the circle).
+   While that runs, nothing fades on its own except the switch (elements marked data-theme-switch). */
+html.theme-swap *:not([data-theme-switch], [data-theme-switch] *),
+html.theme-swap *::before,
+html.theme-swap *::after {
+  transition: none !important;
 }
+html.theme-swap::view-transition-old(root),
+html.theme-swap::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-@keyframes navbar-animate{
-  from{
-    height:0
-  }
-  to{
-    height:100vh
-  }
-}
+

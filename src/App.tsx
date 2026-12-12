@@ -1,109 +1,36 @@
-// import "./App.css";
-// import PageNoHeader from "./components/PageNoHeader";
-// import EOTGLayout from "./pages/EOTGPage/EOTGLayout";
-// import EOTGPage from "./pages/EOTGPage";
-
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import CouncilMembers from "./pages/CouncilMembersPage/CouncilMembers";
-import Events from "./pages/Events/Events";
-import AboutUs from "./pages/AboutUs/AboutUs";
-import Funding from "./pages/FundingPage/Funding";
-import Accomplishments from "./pages/Accomplishments";
+import { lazy } from "react";
+import { BrowserRouter as Router, Navigate, Routes, Route } from "react-router-dom";
 import Page from "./components/Page";
-import Main from "./pages/MainPage/Main";
-import RedirectComponent from "./components/RedirectComponent";
-import ProfiledComponent from "./util/ProfiledComponent";
 
-function App() {
+// Each page is loaded only when a visitor opens it (lazy), so the first visit downloads one page, not five.
+// To add a page: make its folder in src/pages/, add a line here, a <Route> below, and a link in src/data/links.ts.
+const Home = lazy(() => import("./pages/Home/Home"));
+const Board = lazy(() => import("./pages/Board/Board"));
+const Events = lazy(() => import("./pages/Events/Events"));
+const Organizations = lazy(() => import("./pages/Organizations/Organizations"));
+const Funding = lazy(() => import("./pages/Funding/Funding"));
+const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
+
+export default function App() {
   return (
-    <>
-      <Router>
-        <Routes>
-          <Route element={<Page />}>
-            {/* Routes with the NavBar */}
-            <Route path="/" element={<Main />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/council-members" element={<CouncilMembers />} />
-            <Route path="/about-us" element={<AboutUs />} />
-            <Route path="/accomplishments" element={<Accomplishments />} />
-            <Route path="/funding" element={<Funding />} />
-            
-          </Route>
-
-          {/* <Route element={<PageNoHeader />}> */}
-          {/* Routes without the NavBar */}
-          {/* <Route
-              path="/eotg"
-              element={
-                <EOTGLayout>
-                  <EOTGPage />
-                </EOTGLayout>
-              }
-            />
-          </Route> */}
-
-          {/* Redirect /discord to the Discord invite link */}
-          <Route path="/discord" element={<RedirectComponent />} />
-        </Routes>
-      </Router>
-    </>
+    // `future` opts in to React Router v7's behavior now, which also silences its console warnings
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Routes>
+        {/* Page.tsx draws the nav bar and the footer around every page */}
+        <Route element={<Page />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about-us" element={<Board />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/council-members" element={<Organizations />} />
+          {/* the old Accomplishments page: each organization's results are now on the Organizations page */}
+          <Route path="/accomplishments" element={<Navigate to="/council-members" replace />} />
+          <Route path="/funding" element={<Funding />} />
+          {/* /discord says "Opening Discord" and sends the visitor to the invite link */}
+          <Route path="/discord" element={<NotFound discord />} />
+          {/* any other address: the "page not found" screen */}
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Router>
   );
-  // Uncomment the following code to use the Profiler for performance measurement
-  //Profiler Below:
-  // return (
-  //   <>
-  //     <Router>
-  //       <ProfiledComponent id="Router">
-  //         <Routes>
-  //           <Route element={
-  //             <ProfiledComponent id="Page">
-  //               <Page />
-  //             </ProfiledComponent>
-  //           }>
-  //             {/* Routes with the NavBar */}
-  //             <Route path="/" element={
-  //               <ProfiledComponent id="MainPage">
-  //                 <Main />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/events" element={
-  //               <ProfiledComponent id="EventsPage">
-  //                 <Events />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/council-members" element={
-  //               <ProfiledComponent id="CouncilMembersPage">
-  //                 <CouncilMembers />
-  //               </ProfiledComponent>
-  //             } />
-  //             <Route path="/about-us" element={
-  //               <ProfiledComponent id="AboutUsPage">
-  //                 <AboutUs />
-  //               </ProfiledComponent>
-  //             } />
-  //           </Route>
-  //           {/* <Route element={<PageNoHeader />}> */}
-  //           {/* Routes without the NavBar */}
-  //           {/* <Route
-  //               path="/eotg"
-  //               element={
-  //                 <EOTGLayout>
-  //                   <EOTGPage />
-  //                 </EOTGLayout>
-  //               }
-  //             />
-  //           </Route> */}
-  //           {/* Redirect /discord to the Discord invite link */}
-  //           <Route path="/discord" element={
-  //             <ProfiledComponent id="RedirectComponent">
-  //               <RedirectComponent />
-  //             </ProfiledComponent>
-  //           } />
-  //         </Routes>
-  //       </ProfiledComponent>
-  //     </Router>
-  //   </>
-  // );
 }
-
-export default App;
